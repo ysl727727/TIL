@@ -1,0 +1,53 @@
+# AI Agent
+
+> AI Agent 과정 기록. RAG · Context Engineering이 "무엇을 넣을까"였다면, AI Agent는 **"모델이 도구를 고르게 두되, 실행 · 권한 · 근거 · 종료는 코드가 쥐는 것"**이다.
+> 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 · 2장 내내 쓴다.
+> 강마다 `myagent/`의 빈 함수를 직접 채우고 `tests.check_myagent N`으로 채점한다.
+
+## 큰 흐름
+
+```text
+1장 AI Agent 개요와 동작 구조
+  lesson00  왜 에이전트    모델 혼자 2/6 → 도구 가진 에이전트 6/6, 대신 호출 · 토큰 증가
+  lesson01  기록과 근거    bind_tools = 제안만 · create_agent = 제안 → 실행 → 재호출, 근거 = 성공한 ToolMessage의 source
+  lesson02  구성 요소      context_schema로 신원, 권한은 도구 안, thread_id로 대화 이어 가기
+  lesson03  루프와 종료    상한 세 가지 → 왜 멈췄는지 분류(completed · needs_evidence · 상한)
+  lesson04  구조 비교      LLM · Chain · RAG · Agent → 자료를 누가 가져오는지로 고른다
+  myagent   cited_sources → build_agent · ask → loop_limits · stop_reason → answer_chain
+      ↓  "도구 하나를 어떻게 안전하게 부르게 하나?"
+2장 Tool Calling 기본 구조
+  lesson01  인자 모양      @tool(args_schema) · extra="forbid" · runtime은 모델 스키마에서 빠짐 → 도착 0
+  lesson02  권한           scope → 존재 → 관계, 호출마다 현재 원장 → 도착 0
+  lesson03  응답 · ID     tool_call_id 짝, 실패에도 오류 ToolMessage, verify_reply → 도착 1
+  lesson04  오류 · 재시도  Error(바깥) → Retry(TimeoutError만) → CallLimit(after_model) → 최대 도착 6
+  myagent   make_schema · make_tool → access_guard → answer_call · pairing_problems → build_retry · tool_guards
+```
+
+## 장별 한 줄과 중요 개념
+
+| 장 | 한 줄 | 중요 개념 |
+| --- | --- | --- |
+| [1장](./01-agent-overview-loop-stop/) | 모델은 제안만 한다. 실행 · 근거 · 종료는 코드가 정한다 | **제안 ≠ 실행**, 근거 = 이번 요청 · 성공한 source, 신원은 `context`, 가짜 모델로 실수 고정, `exit_behavior="end"` vs 예외, 구조는 자료를 누가 가져오는지로 |
+| [2장](./02-tool-calling-schema-access-retry/) | 도구 하나를 네 관문으로 지키고 도착 횟수로 읽는다 | 스키마 = 설명 + 실행 전 검사, **모델이 정하는 건 인자뿐**, `tool_call_id` 짝, `status`는 전송 안 됨, 재시도는 시간 초과에만, 재호출 × 재시도 = 곱 |
+
+## 오늘의 교훈
+
+1. **모델의 제안은 실행 허가가 아니다.** 도구 실행 · 권한 · 한도는 모델 밖 코드(도구 · 미들웨어)에 둔다.
+2. **근거는 성공한 도구 결과뿐이다.** 답이 그럴듯해도 필요한 source가 빠졌으면 `needs_evidence`.
+3. **신원은 모델이 못 채우는 자리에.** `runtime`은 스키마에서 빠지고, 서버가 `context`로 넣는다.
+4. **실수는 지시문이 아니라 검사로 막는다.** 실제 모델이 안 한 실수는 가짜 모델로 고정해 `assert`로 확인한다.
+5. **멈춘 이유를 남긴다.** 상한은 예외 대신 안내 문구로 끝내고(`exit_behavior`), 분류 함수로 읽는다.
+6. **미들웨어는 훅 자리부터 본다.** 같은 `wrap_tool_call`끼리만 순서가 의미 있고, `after_model`은 역순으로 이어진다.
+
+## 앞 과목과 이어지는 부분
+
+| AI Agent | 앞에서 본 것 |
+| --- | --- |
+| 1장 `context`로 신원 · 권한은 도구 안 | LLMOps 4장 `principal`(서버 인증 결과)로만 판단 · 읽기 전 차단 |
+| 1장 근거 = 성공한 source · 2장 답 금액 ⊂ 근거 | RAG 6장 `validate_answer` · `[S1]` 인용, LLMOps 4장 출처 범위 `<=` |
+| 1장 `stream` · `CallCounter` 콜백 | LangChain 8장 `stream()` · `BaseCallbackHandler` |
+| 1장 lesson04 체인 · `with_structured_output(Route)` | LangChain 3 · 4 · 5장 LCEL · `RunnableParallel` · 구조화 출력 |
+| 1장 thread\_id · checkpointer | LangChain 7장 session별 history, CE 2장 단기 메모리 |
+| 2장 `extra="forbid"` | LLMOps 4장 pydantic `Answer` 설정, 데이터 엔지니어링 6장 Pydantic 스키마 |
+| 2장 재시도는 시간 초과에만 · 백오프 | LLM 실전 10장 오류 분류 · Backoff + Jitter, LangChain 9장 `with_retry` |
+| 2장 가짜 시스템 지시 | CE 4장 Prompt Injection, LLMOps 4장 직접 · 간접 주입 |

@@ -4,6 +4,15 @@
 > 하루 단위로 다시 정리한 버전은 [날짜별 TIL](./daily/)에 있습니다.
 > 날짜는 당일 기록이나 주말 백로그에 남아 있는 경우에만 적었습니다.
 
+## 2026-12-14 · AI Agent 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조
+
+- AI Agent 1장(lesson00 \~ 04) · 2장(lesson01 \~ 04) 정리 + 강마다 `myagent` 빈 함수 채우기 → [날짜별 TIL](./daily/261214.md) · [AI Agent 목차](./ai-agent/) · [1장](./ai-agent/01-agent-overview-loop-stop/) · [2장](./ai-agent/02-tool-calling-schema-access-retry/)
+- 1장: 모델 혼자 2/6 vs 도구 에이전트 6/6, `bind_tools` = 제안만 · `create_agent` = 제안 → 실행 → 재호출, 근거 = 이번 요청 · 성공한 ToolMessage의 source(`missing` · `unsupported`), 세션 3개 같은 제안 · 원장 조회 1 · 0 · 0, 상한 세 가지(`exit_behavior="end"` vs `GraphRecursionError`), 질문 A CHAIN 159토큰 O · AGENT 872토큰 O · RAG X
+- 1장 myagent: `cited_sources`(순서 유지 + 중복 제거) → `build_agent`(오류 미들웨어 맨 바깥) · `ask`(context · thread\_id) → `loop_limits` · `stop_reason`(상한 → 근거 → completed) → `answer_chain`
+- 2장: 도구 하나 네 관문 · 도착 횟수로 읽기 — 스키마(`extra="forbid"`, 도착 0) → 권한(scope → 존재 → 관계, 호출마다 현재 원장) → 응답 · id(`tool_call_id` 짝, `status` 미전송, `verify_reply` 도착 1) → 재시도(`TimeoutError`만, 최대 3 × 2 = 6)
+- 2장 myagent: `make_schema` · `make_tool` → `access_guard`(`@wrap_tool_call`로 도구 밖 권한) → `answer_call` · `pairing_problems`(missing · orphan · duplicate) → `build_retry` · `tool_guards`
+- 질문: 미들웨어 순서는 훅 자리별 — Error · Retry는 둘 다 `wrap_tool_call`(Error 바깥), CallLimit는 `after_model`이라 무관, after 계열은 목록 역순. LangChain 소스로 확인
+
 ## 2026-11-26 · 개인과제 복습(RAG · CE · LLMOps) · 파인튜닝 복습 질문
 
 - KANT NEXT 개인과제 3개(RAG · Context Engineering · LLMOps)를 다시 보며 생긴 질문 + 파인튜닝 1\~7장 복습 질문 정리 → [날짜별 TIL](./daily/261126.md)

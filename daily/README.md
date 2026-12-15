@@ -12,6 +12,7 @@
 
 | 날짜 | 주제 |
 | --- | --- |
+| [12-15](./261215.md) | AI Agent 3장 리듀서(교체 · `operator.add` · `add_messages`) · 새 항목만 반환 · 요청마다 빈 목록 · check 노드 + after\_check 라우터 · 권한 → 한도 → 반복 · `recursion_limit` · 체크포인트 · `invoke(None, config)` 재실행 · 요약 비용 · Store는 세션 신원으로 · myagent `graph.py` · Python 보강 5주 1회차 파이토치 텐서 · autograd · 학습 루프 |
 | [12-14](./261214.md) | AI Agent 1장 제안 ≠ 실행 · 근거 = 성공한 source · 신원은 `context` · 상한 세 가지와 `stop_reason` · LLM / Chain / RAG / Agent · 2장 스키마 → 권한 → 응답 · id → 재시도 · 도착 횟수 · 미들웨어 훅 자리 · myagent 8개 함수 |
 
 ## 2026년 11월

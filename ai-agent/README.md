@@ -1,7 +1,7 @@
 # AI Agent
 
 > AI Agent 과정 기록. RAG · Context Engineering이 "무엇을 넣을까"였다면, AI Agent는 **"모델이 도구를 고르게 두되, 실행 · 권한 · 근거 · 종료는 코드가 쥐는 것"**이다.
-> 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 · 2장 내내 쓴다.
+> 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 \~ 3장 내내 쓴다.
 > 강마다 `myagent/`의 빈 함수를 직접 채우고 `tests.check_myagent N`으로 채점한다.
 
 ## 큰 흐름
@@ -21,6 +21,15 @@
   lesson03  응답 · ID     tool_call_id 짝, 실패에도 오류 ToolMessage, verify_reply → 도착 1
   lesson04  오류 · 재시도  Error(바깥) → Retry(TimeoutError만) → CallLimit(after_model) → 최대 도착 6
   myagent   make_schema · make_tool → access_guard → answer_call · pairing_problems → build_retry · tool_guards
+      ↓  "create_agent가 돌리던 루프를 직접 조립하면?"
+3장 LangGraph 상태와 실행 제어
+  lesson01  리듀서        노드는 바뀐 필드만 반환 · 교체 / operator.add / add_messages · 요청마다 빈 목록
+  lesson02  조건부 edge   check 노드가 판정(runtime.context) → after_check는 길 이름만 · allowed만 tools
+  lesson03  종료 조건     권한 → 한도(attempts) → 반복(call_key) · 완료는 evidence · recursion_limit은 마지막 방어선
+  lesson04  실행 기록     체크포인터 사진으로 첫 차이 찾기 → invoke(None, snapshot.config)로 그 지점부터
+  lesson05  요약 · 기억   SummarizationMiddleware 비용 주의 · Store namespace = (prefix, 세션 사번)
+  myagent   keep_unique · build_chain → after_check · build_gated_graph → block_reason · limit_check
+            → checkpoint_before · rerun_from → summary_middleware · make_memory_tools · read_prefs
 ```
 
 ## 장별 한 줄과 중요 개념
@@ -29,6 +38,7 @@
 | --- | --- | --- |
 | [1장](./01-agent-overview-loop-stop/) | 모델은 제안만 한다. 실행 · 근거 · 종료는 코드가 정한다 | **제안 ≠ 실행**, 근거 = 이번 요청 · 성공한 source, 신원은 `context`, 가짜 모델로 실수 고정, `exit_behavior="end"` vs 예외, 구조는 자료를 누가 가져오는지로 |
 | [2장](./02-tool-calling-schema-access-retry/) | 도구 하나를 네 관문으로 지키고 도착 횟수로 읽는다 | 스키마 = 설명 + 실행 전 검사, **모델이 정하는 건 인자뿐**, `tool_call_id` 짝, `status`는 전송 안 됨, 재시도는 시간 초과에만, 재호출 × 재시도 = 곱 |
+| [3장](./03-langgraph-state-routing-memory/) | 루프를 StateGraph로 조립하고, 판정과 멈춘 이유를 상태에 남긴다 | 리듀서(교체 · `operator.add` · `add_messages`), **새 항목만 반환 · 요청마다 빈 목록**, 판정은 노드 · 이동은 라우터, 한도는 attempts · 완료는 evidence, 체크포인트 · thread\_id · 재실행, 요약 비용, Store는 세션 신원으로 |
 
 ## 오늘의 교훈
 
@@ -38,6 +48,8 @@
 4. **실수는 지시문이 아니라 검사로 막는다.** 실제 모델이 안 한 실수는 가짜 모델로 고정해 `assert`로 확인한다.
 5. **멈춘 이유를 남긴다.** 상한은 예외 대신 안내 문구로 끝내고(`exit_behavior`), 분류 함수로 읽는다.
 6. **미들웨어는 훅 자리부터 본다.** 같은 `wrap_tool_call`끼리만 순서가 의미 있고, `after_model`은 역순으로 이어진다.
+7. **판정은 상태에 남긴다.** check 노드가 status · trace를 쓰고 라우터는 길만 고른다. 기록이 있어야 같은 증상의 실패를 구분하고 그 지점부터 다시 돌린다.
+8. **누적 필드는 새 것만, 시작은 빈 목록.** 리듀서 설계가 틀리면 모델이 맞아도 근거가 중복되거나 지난 요청 근거로 "완료"가 나온다.
 
 ## 앞 과목과 이어지는 부분
 
@@ -51,3 +63,5 @@
 | 2장 `extra="forbid"` | LLMOps 4장 pydantic `Answer` 설정, 데이터 엔지니어링 6장 Pydantic 스키마 |
 | 2장 재시도는 시간 초과에만 · 백오프 | LLM 실전 10장 오류 분류 · Backoff + Jitter, LangChain 9장 `with_retry` |
 | 2장 가짜 시스템 지시 | CE 4장 Prompt Injection, LLMOps 4장 직접 · 간접 주입 |
+| 3장 체크포인터 · thread\_id · `SummarizationMiddleware` | LangChain 7장 session별 history, CE 2장 단기 메모리 · 요약 |
+| 3장 Store namespace = 세션 사번 | CE 메모리 CRUD(장기 메모리), LLMOps 4장 `principal`로만 판단 |

@@ -4,6 +4,16 @@
 > 하루 단위로 다시 정리한 버전은 [날짜별 TIL](./daily/)에 있습니다.
 > 날짜는 당일 기록이나 주말 백로그에 남아 있는 경우에만 적었습니다.
 
+## 2026-12-15 · AI Agent 3장 LangGraph 상태와 실행 제어 · Python 보강 5주 1회차
+
+- AI Agent 3장(lesson01 \~ 05) 정리 + `myagent/graph.py` 함수 정리 → [날짜별 TIL](./daily/261215.md) · [AI Agent 목차](./ai-agent/) · [3장](./ai-agent/03-langgraph-state-routing-memory/)
+- 리듀서: 없음 = 교체 · `operator.add` = 이어 붙이기 · `add_messages` = id 기준 추가 · 교체 · 삭제. 누적 필드는 새 항목만 반환, 요청마다 빈 목록(`--stale-only`: 지난 근거가 남으면 예약을 안 읽고도 `complete`)
+- check 노드(판정 · `runtime.context`) + after\_check 라우터(`"allowed"`만 tools) · 권한 → 한도(attempts) → 반복(`call_key`) · 완료는 evidence · `recursion_limit` 25스텝 원장 12번은 마지막 방어선
+- 체크포인트: G02(권한) vs G05(한도) 같은 결과를 trace 첫 차이로 구분, `invoke(None, snapshot.config)`로 step 5부터 limit 2 → `complete`, 갈래 추가(19개)
+- 요약은 마지막 입력 1146 → 871인데 전체 8806 → 11770. Store namespace `(prefix, 사번)`, 사번은 context에서만
+- 질문: `add_messages` vs `operator.add` · ToolMessage · ToolNode(직원) vs tools\_condition(표지판) · thread\_id = 채팅방 · context vs thread\_id vs state vs Store · (사이드) 1장 `memo_agent`는 context와 config를 매번 같이 넘김
+- Python 보강 5주 1회차: 텐서 · `dim` · `@` · autograd(`.grad` 쌓임 · grad\_fn · leaf) · `nn.Linear` = `X @ W.T + b` · ReLU · 학습 루프 · `torch.optim` — day11 기초 1 \~ 응용 2 통과 → [Python 13장](./python-basics/13-pytorch-tensor-autograd-training-loop/)
+
 ## 2026-12-14 · AI Agent 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조
 
 - AI Agent 1장(lesson00 \~ 04) · 2장(lesson01 \~ 04) 정리 + 강마다 `myagent` 빈 함수 채우기 → [날짜별 TIL](./daily/261214.md) · [AI Agent 목차](./ai-agent/) · [1장](./ai-agent/01-agent-overview-loop-stop/) · [2장](./ai-agent/02-tool-calling-schema-access-retry/)

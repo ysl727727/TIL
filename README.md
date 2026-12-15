@@ -15,9 +15,9 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 → 3장 |
-| 최근 학습 | **2026-12-14** · [AI Agent 1 · 2장](./daily/261214.md) 제안 ≠ 실행 · 근거 = 성공한 ToolMessage의 source · 신원은 `context` · 상한 세 가지 · `stop_reason` · LLM / Chain / RAG / Agent 비교 · 스키마 → 권한 → 응답 · id → 재시도 · 도착 횟수 · myagent 8개 함수 |
-| 다음 할 일 | AI Agent 3장 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
+| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 → 4장 |
+| 최근 학습 | **2026-12-15** · [AI Agent 3장 · 보강 5주 1회차](./daily/261215.md) 리듀서(교체 · `operator.add` · `add_messages`) · 새 항목만 반환 · 요청마다 빈 목록 · check 노드 + 라우터 · 권한 → 한도 → 반복 · 체크포인트 재실행 · 요약 비용 · Store는 세션 신원으로 · 파이토치 autograd · 학습 루프 |
+| 다음 할 일 | AI Agent 3장 `myagent/graph.py` 채점 · 4장 · 보강 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
 | 밀린 실습 | [주말 실습 백로그](./WEEKEND_PRACTICE_BACKLOG.md)에서 관리 |
 | 날짜별 TIL | [`daily/`](./daily/) — 같은 내용을 하루 단위(오늘 배운 것 · 왜 중요한가 · 코드 · 헷갈린 점 · 내일 할 것)로 정리 |
 | 목표 | 평가와 운영까지 고려하는 LLM 엔지니어 |
@@ -159,6 +159,7 @@ flowchart LR
 | --- | --- | --- |
 | [1](./ai-agent/01-agent-overview-loop-stop/) | AI Agent 개요와 동작 구조 — 모델 혼자 vs 도구 에이전트, `bind_tools` 제안 vs `create_agent` 루프, 근거 = 이번 요청 · 성공한 source(`missing` · `unsupported`), `context_schema` 신원 · 도구 안 권한, thread\_id · `unrequested_ids`, 상한 세 가지 · `exit_behavior` · 종료 분류, LLM · Chain · RAG · Agent 비교 · 라우터 | ✅ myagent 1\~4강 |
 | [2](./ai-agent/02-tool-calling-schema-access-retry/) | Tool Calling 기본 구조 — `args_schema` · `extra="forbid"` · `runtime` 숨김, scope → 존재 → 관계 권한, `tool_call_id` 짝 · 400 · `verify_reply`, Error → Retry(`TimeoutError`) → CallLimit 훅 자리, 재호출 × 재시도 = 도착 6, 백오프 | ✅ myagent 1\~4강 |
+| [3](./ai-agent/03-langgraph-state-routing-memory/) | LangGraph 상태와 실행 제어 — 리듀서(교체 · `operator.add` · `add_messages`) · 새 항목만 반환 · 요청마다 빈 목록, check 노드 + `after_check` 라우터 · `runtime.context`, 권한 → 한도(attempts) → 반복(`call_key`) · `recursion_limit`, 체크포인트 · thread\_id · `invoke(None, snapshot.config)` 재실행, `SummarizationMiddleware` 비용, Store namespace = 세션 사번 | 🧪 수업 코드 · myagent 정답 기준 정리 |
 
 ### LLMOps · [`llmops/`](./llmops/)
 
@@ -215,6 +216,7 @@ flowchart LR
 | [10](./python-basics/10-dot-product-matmul/) | 보강 3주 2회차 — 내적, 노름, 곱의 모양, 코사인 유사도, 행렬 × 벡터(행마다 내적), 선형 예측 `X @ w + b` | 🧪 진행 (심화 1~3 남음) |
 | [11](./python-basics/11-derivatives-chain-rule/) | 보강 4주 1회차 — 미분 Δy/Δx · 극한, 중앙 차분, 기울기 부호 = 방향, 도함수 규칙(상수 · ax + b · x²), 편미분 · gradient, 연쇄법칙(배율 곱하기), sympy `diff` · `subs` | ✅ 기초 1 \~ 실무 1 풀이 |
 | [12](./python-basics/12-gradient-descent/) | 보강 4주 2회차 — 경사하강법 x − lr × 기울기, 학습률 (1 − 2·lr)배 수렴 · 진동 · 발산, 2차원 배열, MSE = w, b의 함수 · 기울기(연쇄법칙), train / test 섞어서 나누기, `minimize` · `LinearRegression`, DPO = 정답이 1인 BCE | 🧪 진행 (기초 1 \~ 응용 3 통과, 심화 1\~3 · 실무 1 선택 남음) |
+| [13](./python-basics/13-pytorch-tensor-autograd-training-loop/) | 보강 5주 1회차 — 텐서 · `dim` · `@` 모양 규칙, autograd(`backward` → `.grad`, 쌓임 · `zero_()`, grad\_fn · leaf), `nn.Linear` = `X @ W.T + b` · w는 입력마다 · b는 출력마다, ReLU · `nn.Sequential`, 학습 루프 ① \~ ④ · `no_grad`, 곡선 맞추기, `torch.optim` · Adam | 🧪 진행 (기초 1 \~ 응용 2 통과, 심화 1 \~ 실무 1 선택 남음) |
 
 ### 네트워크 스터디 · [`network-study/`](./network-study/)
 
@@ -236,6 +238,14 @@ flowchart LR
 ## 📝 최근 학습 기록
 
 > 전체 기록은 [LEARNING_LOG.md](./LEARNING_LOG.md)에 날짜순으로 모아 두었습니다.
+
+### 2026-12-15 · AI Agent 3장 LangGraph 상태와 실행 제어 · Python 보강 5주 1회차
+
+- AI Agent 3장(lesson01 \~ 05) 정리 + `myagent/graph.py` 함수 정리 → [날짜별 TIL](./daily/261215.md) · [AI Agent 목차](./ai-agent/) · [3장](./ai-agent/03-langgraph-state-routing-memory/)
+- 리듀서는 필드마다 합치는 규칙, 누적 필드는 새 항목만 반환 · 요청마다 빈 목록. check 노드가 `runtime.context`로 판정해 status에 남기고 라우터는 길만. 권한 → 한도 → 반복, 완료는 evidence
+- 체크포인트로 같은 결과(G02 권한 · G05 한도)를 trace 첫 차이로 구분하고 그 지점부터 재실행. 요약은 전체 비용 증가 주의, Store 사번은 context에서만
+- 질문: `add_messages` vs `operator.add` · ToolMessage · ToolNode vs tools\_condition · thread\_id = 채팅방 · context는 저장 안 되고 매번 넘김
+- Python 보강 5주 1회차: 텐서 · autograd · `nn.Linear` · ReLU · 학습 루프 · `torch.optim` — day11 기초 1 \~ 응용 2 통과 → [Python 13장](./python-basics/13-pytorch-tensor-autograd-training-loop/)
 
 ### 2026-12-14 · AI Agent 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조
 
@@ -347,7 +357,7 @@ TIL/
 ├── langchain/                     # 1~10장
 ├── rag/                           # 1~9장 + 10 프로젝트 대비 복습
 ├── context-engineering/           # 1~4장
-├── ai-agent/                      # 1~2장
+├── ai-agent/                      # 1~3장
 ├── llmops/                        # 1~4장
 ├── fine-tuning/                   # 1~7장
 ├── private-llm-review/            # 프로젝트 전 복습 (일차별)

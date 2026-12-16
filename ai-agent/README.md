@@ -1,7 +1,7 @@
 # AI Agent
 
 > AI Agent 과정 기록. RAG · Context Engineering이 "무엇을 넣을까"였다면, AI Agent는 **"모델이 도구를 고르게 두되, 실행 · 권한 · 근거 · 종료는 코드가 쥐는 것"**이다.
-> 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 \~ 3장 내내 쓴다.
+> 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 \~ 4장 내내 쓴다.
 > 강마다 `myagent/`의 빈 함수를 직접 채우고 `tests.check_myagent N`으로 채점한다.
 
 ## 큰 흐름
@@ -30,6 +30,16 @@
   lesson05  요약 · 기억   SummarizationMiddleware 비용 주의 · Store namespace = (prefix, 세션 사번)
   myagent   keep_unique · build_chain → after_check · build_gated_graph → block_reason · limit_check
             → checkpoint_before · rerun_from → summary_middleware · make_memory_tools · read_prefs
+      ↓  "도구가 다른 프로그램(서버)에 있으면?"
+4장 MCP 연동 — 클라이언트와 서버
+  lesson01  연결 · 목록    initialize → tools/list(메뉴판) → tools/call, session + load_mcp_tools = 기동 1회
+  lesson02  공개 범위      발견 목록 ≠ 공개 메뉴, TASK_MENUS + schema_ok
+  lesson03  도구 고르기    29개 → 질문마다 k개(LLM · 임베딩), 점수 분포로 문턱, find_tools · tool_not_offered
+  lesson04  서버 만들기    @mcp.tool()은 등록만, 신원은 lifespan → ctx, 서버에서 print() 금지
+  lesson05  호출 권한      handler 앞 allow_call(공개 → 권한 → 인자) + 서버 can_view(지금 원장)
+  lesson06  응답 검증      handler 뒤 read_result(오류 → 형식 → 출처), 기준은 요청 주제, 0원 vs None
+  myagent   send_recorder · load_tools → menu_tools · model_view → pick_names · ToolPicker
+            → make_server · registered_tools → gate_reason · CallGate → check_result · ResultGate
 ```
 
 ## 장별 한 줄과 중요 개념
@@ -39,6 +49,7 @@
 | [1장](./01-agent-overview-loop-stop/) | 모델은 제안만 한다. 실행 · 근거 · 종료는 코드가 정한다 | **제안 ≠ 실행**, 근거 = 이번 요청 · 성공한 source, 신원은 `context`, 가짜 모델로 실수 고정, `exit_behavior="end"` vs 예외, 구조는 자료를 누가 가져오는지로 |
 | [2장](./02-tool-calling-schema-access-retry/) | 도구 하나를 네 관문으로 지키고 도착 횟수로 읽는다 | 스키마 = 설명 + 실행 전 검사, **모델이 정하는 건 인자뿐**, `tool_call_id` 짝, `status`는 전송 안 됨, 재시도는 시간 초과에만, 재호출 × 재시도 = 곱 |
 | [3장](./03-langgraph-state-routing-memory/) | 루프를 StateGraph로 조립하고, 판정과 멈춘 이유를 상태에 남긴다 | 리듀서(교체 · `operator.add` · `add_messages`), **새 항목만 반환 · 요청마다 빈 목록**, 판정은 노드 · 이동은 라우터, 한도는 attempts · 완료는 evidence, 체크포인트 · thread\_id · 재실행, 요약 비용, Store는 세션 신원으로 |
+| [4장](./04-mcp-client-server/) | 도구가 다른 프로그램(MCP 서버)에 있어도 메뉴 · 검사 · 검증은 호스트가 쥔다 | initialize → tools/list → tools/call, **세션 하나 재사용**, 발견 목록 ≠ 공개 메뉴, 도구 고르기(LLM · 임베딩 · 점수 분포) · `find_tools`, `@mcp.tool()`은 등록만 · 신원은 `lifespan` → `ctx`, `handler` 앞 `allow_call` · 뒤 `read_result`, 0원 vs `None` |
 
 ## 오늘의 교훈
 
@@ -50,6 +61,8 @@
 6. **미들웨어는 훅 자리부터 본다.** 같은 `wrap_tool_call`끼리만 순서가 의미 있고, `after_model`은 역순으로 이어진다.
 7. **판정은 상태에 남긴다.** check 노드가 status · trace를 쓰고 라우터는 길만 고른다. 기록이 있어야 같은 증상의 실패를 구분하고 그 지점부터 다시 돌린다.
 8. **누적 필드는 새 것만, 시작은 빈 목록.** 리듀서 설계가 틀리면 모델이 맞아도 근거가 중복되거나 지난 요청 근거로 "완료"가 나온다.
+9. **도구가 서버에 있어도 쥐는 쪽은 호스트.** 메뉴(무엇을 보여 줄지) · 보내기 전 검사 · 받은 뒤 검증은 호스트, 신원은 서버가 시작 때 고정한 세션에서만.
+10. **점수는 신호일 뿐.** 임베딩 고르기는 분포를 찍고 문턱을 정하되, 빗나갈 때의 탈출구(`find_tools`)와 실행 차단을 같이 둔다.
 
 ## 앞 과목과 이어지는 부분
 
@@ -65,3 +78,5 @@
 | 2장 가짜 시스템 지시 | CE 4장 Prompt Injection, LLMOps 4장 직접 · 간접 주입 |
 | 3장 체크포인터 · thread\_id · `SummarizationMiddleware` | LangChain 7장 session별 history, CE 2장 단기 메모리 · 요약 |
 | 3장 Store namespace = 세션 사번 | CE 메모리 CRUD(장기 메모리), LLMOps 4장 `principal`로만 판단 |
+| 4장 임베딩 도구 고르기 · 점수 분포로 문턱 | RAG 4 · 5장 E5 코사인 · Top-k, RAG 7장 Dense는 상관없는 질문에도 결과를 돌려줌 |
+| 4장 거절 문구 통일 · 요청 주제로 출처 대조 | LLMOps 4장 읽기 전 차단 · 출처 범위, RAG 6장 `validate_answer` |

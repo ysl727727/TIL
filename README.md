@@ -15,9 +15,9 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 → 4장 |
-| 최근 학습 | **2026-12-15** · [AI Agent 3장 · 보강 5주 1회차](./daily/261215.md) 리듀서(교체 · `operator.add` · `add_messages`) · 새 항목만 반환 · 요청마다 빈 목록 · check 노드 + 라우터 · 권한 → 한도 → 반복 · 체크포인트 재실행 · 요약 비용 · Store는 세션 신원으로 · 파이토치 autograd · 학습 루프 |
-| 다음 할 일 | AI Agent 3장 `myagent/graph.py` 채점 · 4장 · 보강 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
+| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 |
+| 최근 학습 | **2026-12-16** · [AI Agent 4장](./daily/261216.md) MCP 세 가지 요청(initialize · tools/list · tools/call) · 세션 하나 재사용 · 발견 목록 ≠ 공개 메뉴 · 도구 고르기(LLM · 임베딩 · 점수 분포 · `find_tools`) · `@mcp.tool()`은 등록만 · 신원은 `lifespan` → `ctx` · 보내기 전 `allow_call` · 받은 뒤 `read_result` |
+| 다음 할 일 | AI Agent 4장 `myagent/mcp.py` 채우기 · 3장 `myagent/graph.py` 채점 · 보강 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
 | 밀린 실습 | [주말 실습 백로그](./WEEKEND_PRACTICE_BACKLOG.md)에서 관리 |
 | 날짜별 TIL | [`daily/`](./daily/) — 같은 내용을 하루 단위(오늘 배운 것 · 왜 중요한가 · 코드 · 헷갈린 점 · 내일 할 것)로 정리 |
 | 목표 | 평가와 운영까지 고려하는 LLM 엔지니어 |
@@ -160,6 +160,7 @@ flowchart LR
 | [1](./ai-agent/01-agent-overview-loop-stop/) | AI Agent 개요와 동작 구조 — 모델 혼자 vs 도구 에이전트, `bind_tools` 제안 vs `create_agent` 루프, 근거 = 이번 요청 · 성공한 source(`missing` · `unsupported`), `context_schema` 신원 · 도구 안 권한, thread\_id · `unrequested_ids`, 상한 세 가지 · `exit_behavior` · 종료 분류, LLM · Chain · RAG · Agent 비교 · 라우터 | ✅ myagent 1\~4강 |
 | [2](./ai-agent/02-tool-calling-schema-access-retry/) | Tool Calling 기본 구조 — `args_schema` · `extra="forbid"` · `runtime` 숨김, scope → 존재 → 관계 권한, `tool_call_id` 짝 · 400 · `verify_reply`, Error → Retry(`TimeoutError`) → CallLimit 훅 자리, 재호출 × 재시도 = 도착 6, 백오프 | ✅ myagent 1\~4강 |
 | [3](./ai-agent/03-langgraph-state-routing-memory/) | LangGraph 상태와 실행 제어 — 리듀서(교체 · `operator.add` · `add_messages`) · 새 항목만 반환 · 요청마다 빈 목록, check 노드 + `after_check` 라우터 · `runtime.context`, 권한 → 한도(attempts) → 반복(`call_key`) · `recursion_limit`, 체크포인트 · thread\_id · `invoke(None, snapshot.config)` 재실행, `SummarizationMiddleware` 비용, Store namespace = 세션 사번 | 🧪 수업 코드 · myagent 정답 기준 정리 |
+| [4](./ai-agent/04-mcp-client-server/) | MCP 연동 — 클라이언트와 서버: initialize · tools/list · tools/call, `session` + `load_mcp_tools` 기동 1회, 발견 목록 ≠ 공개 메뉴(`TASK_MENUS` · `schema_ok`), 도구 고르기(`LLMToolSelectorMiddleware` · `EmbeddingToolSelector` · 점수 분포 · `find_tools`), `@mcp.tool()` 등록 · `lifespan` → `ctx`, `allow_call` · `can_view` · `read_result` · `amount_for` | 🧪 수업 코드 · myagent 정답 기준 정리 |
 
 ### LLMOps · [`llmops/`](./llmops/)
 
@@ -238,6 +239,14 @@ flowchart LR
 ## 📝 최근 학습 기록
 
 > 전체 기록은 [LEARNING_LOG.md](./LEARNING_LOG.md)에 날짜순으로 모아 두었습니다.
+
+### 2026-12-16 · AI Agent 4장 MCP 연동 — 클라이언트와 서버
+
+- AI Agent 4장(lesson01 \~ 06) 정리 · 4-1 · 4-3 자세히, 나머지 요점 → [날짜별 TIL](./daily/261216.md) · [AI Agent 목차](./ai-agent/) · [4장](./ai-agent/04-mcp-client-server/)
+- 백엔드 단어를 식당 비유로: 호스트 = 홀 매니저, 모델 = 손님, 클라이언트 = 직원, 서버 = 주방, stdio = 주문 창구. 서버는 자식 프로세스, stdout은 JSON-RPC 통로라 `print()` 금지
+- initialize → tools/list(메뉴판) → tools/call(실행), `session` + `load_mcp_tools` = 기동 1회, `bind_tools`는 전송 0회
+- 도구 29개 고르기: llm\_selector 18/18(총 2492토큰) vs embed\_hint 17/18(308토큰), 점수 분포로 문턱(0.84) · `find_tools` · `tool_not_offered`
+- `@mcp.tool()`은 등록만 · 신원은 `lifespan` → `ctx`, `handler` 앞 `allow_call`(공개 → 권한 → 인자) · 뒤 `read_result`(오류 → 형식 → 출처, 기준은 요청 주제) · 0원 vs `None`
 
 ### 2026-12-15 · AI Agent 3장 LangGraph 상태와 실행 제어 · Python 보강 5주 1회차
 
@@ -357,7 +366,7 @@ TIL/
 ├── langchain/                     # 1~10장
 ├── rag/                           # 1~9장 + 10 프로젝트 대비 복습
 ├── context-engineering/           # 1~4장
-├── ai-agent/                      # 1~3장
+├── ai-agent/                      # 1~4장
 ├── llmops/                        # 1~4장
 ├── fine-tuning/                   # 1~7장
 ├── private-llm-review/            # 프로젝트 전 복습 (일차별)

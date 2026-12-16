@@ -4,6 +4,17 @@
 > 하루 단위로 다시 정리한 버전은 [날짜별 TIL](./daily/)에 있습니다.
 > 날짜는 당일 기록이나 주말 백로그에 남아 있는 경우에만 적었습니다.
 
+## 2026-12-16 · AI Agent 4장 MCP 연동 — 클라이언트와 서버
+
+- AI Agent 4장(lesson01 \~ 06) 정리 · 4-1 · 4-3 자세히, 4-2 · 4-4 · 4-5 · 4-6 요점 → [날짜별 TIL](./daily/261216.md) · [AI Agent 목차](./ai-agent/) · [4장](./ai-agent/04-mcp-client-server/)
+- 백엔드 단어 식당 비유: 호스트 = 홀 매니저 · 모델 = 손님 · 클라이언트 = 직원 · 서버 = 주방 · stdio = 주문 창구. 프로그램 vs 프로세스, 자식 프로세스(`connections` command · args · env), stdin · stdout · stderr, 서버에서 `print()` 금지, JSON-RPC, 세션
+- 4-1: initialize → tools/list → tools/call, `get_tools()` 기동 3회 vs `session` + `load_mcp_tools` 1회, `content_and_artifact`, `bind_tools` 전송 0회 vs `create_agent`
+- 4-2: 발견 목록 ≠ 공개 메뉴(`TASK_MENUS` + `schema_ok`), 전체 공개하면 `server_status`까지 제안
+- 4-3: 29개 다 건네면 인사말 1094토큰. bind\_all 17 · static 15 · llm\_selector 18(2492토큰) · embed\_raw 15 · embed\_hint 17(308토큰). 점수 분포(e5 코사인 0.80 \~ 0.90) → `MIN_SCORE 0.80` · `SEARCH_BELOW 0.84`(Q14 잡음 · 헛경보 6 · Q18 못 잡음), `find_tools` · `tool_choice` 강제 · `tool_not_offered`
+- 4-4: `@mcp.tool()` 등록만, 이름 · docstring · 타입 힌트(`ctx` 제외) · 반환 타입 → 목록, 신원은 `lifespan`(env `TRIP_PROFILE`) → `ctx`
+- 4-5 · 4-6: `handler` 앞 `allow_call`(tool\_denied · permission\_denied · invalid\_arguments, 전송 0회) + 서버 `can_view`(지금 원장) / 뒤 `read_result`(tool\_error · invalid\_output · wrong\_source · accepted, 기준은 요청 주제) · `amount_for` 0원 vs `None` · 거절 문구 통일
+- 질문: 점수 분포는 무슨 점수 · `ctx`는 왜 스키마에서 빠지나 · `lifespan` · 내 주석 정정(`check_for` 없음)
+
 ## 2026-12-15 · AI Agent 3장 LangGraph 상태와 실행 제어 · Python 보강 5주 1회차
 
 - AI Agent 3장(lesson01 \~ 05) 정리 + `myagent/graph.py` 함수 정리 → [날짜별 TIL](./daily/261215.md) · [AI Agent 목차](./ai-agent/) · [3장](./ai-agent/03-langgraph-state-routing-memory/)

@@ -4,6 +4,16 @@
 > 하루 단위로 다시 정리한 버전은 [날짜별 TIL](./daily/)에 있습니다.
 > 날짜는 당일 기록이나 주말 백로그에 남아 있는 경우에만 적었습니다.
 
+## 2026-12-17 · AI Agent 5장 멀티에이전트 오케스트레이션 · Python 보강 5주 2회차
+
+- AI Agent 5장(lesson01 \~ 04, 5강 A2A는 참고) 정리 + "한눈에 보기" 통합 그림(요청 길 ①\~⑤ + 미들웨어 훅) → [날짜별 TIL](./daily/261217.md) · [AI Agent 목차](./ai-agent/) · [5장](./ai-agent/05-multi-agent-orchestration/)
+- 5-1: 담당자 = 도구 하나만 가진 `create_agent`, Supervisor는 위임 도구(`ask_booking_worker`)를 받음. `BookingBrief` 필드 하나 · `BRIEF_PROMPT`로 새 메시지 → 메모 안 감. 입력 제한 ≠ 권한(E02 → `booking_denied` → `no_receipt` → `missing_result`)
+- 5-2: `decide_route`(판정) 완료 → 필요 → 반복 → 한도, `RouteGuard`(집행) `wrap_tool_call`에서 `continue`일 때만 `handler` · `in_flight` + lock · after\_agent finish 판정. 가짜 모델로 실수 고정(가드 없으면 policy 중복 위임)
+- 5-3: `ToolStrategy(WorkerReport)` · `StrictInt`는 형식만, `verify_report` 원자료 → 보고 → 역할 → ID → 금액(값이 맞아도 원자료 없으면 `no_receipt`), 검증 뒤 문장은 LCEL 체인 1회
+- 5-4: 서브에이전트 토큰은 결과 메시지에 없음(1110 vs 2568) → `UsageMiddleware`(wrap\_model\_call). 18회 모두 complete, 비용 체인 < 단일 < Supervisor. 내 실행도 호출 · 토큰 같고 지연만 다름
+- 질문: "직원 질문" = 사용자 입력(E01 · E02는 세션 신원) · decide\_route(판정) vs RouteGuard(집행) · wrap\_model\_call vs wrap\_tool\_call · 내 주석 정정(`ModelCallLimitMiddleware`는 모델 호출 상한)
+- Python 보강 5주 2회차: 계산 그래프 · 배율(더하기 1 · 곱하기 상대편 · 제곱 2e) · 입력 기울기 = 출력 기울기 × 배율 · 두 번 쓰면 `+=` · Value 클래스 · 뉴런 2ex · 2e · 평균 · gradient check — day12 기초 1 \~ 응용 2 통과 → [Python 14장](./python-basics/14-backprop-computational-graph/)
+
 ## 2026-12-16 · AI Agent 4장 MCP 연동 — 클라이언트와 서버
 
 - AI Agent 4장(lesson01 \~ 06) 정리 · 4-1 · 4-3 자세히, 4-2 · 4-4 · 4-5 · 4-6 요점 → [날짜별 TIL](./daily/261216.md) · [AI Agent 목차](./ai-agent/) · [4장](./ai-agent/04-mcp-client-server/)

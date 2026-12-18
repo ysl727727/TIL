@@ -1,7 +1,7 @@
 # AI Agent
 
 > AI Agent 과정 기록. RAG · Context Engineering이 "무엇을 넣을까"였다면, AI Agent는 **"모델이 도구를 고르게 두되, 실행 · 권한 · 근거 · 종료는 코드가 쥐는 것"**이다.
-> 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 \~ 5장 내내 쓴다.
+> 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 \~ 6장 내내 쓴다(6장은 신청 R1 · R2 · R3 · Q17 · TRIP-7 · 결재자 A01).
 > 강마다 `myagent/`의 빈 함수를 직접 채우고 `tests.check_myagent N`으로 채점한다.
 
 ## 큰 흐름
@@ -48,6 +48,13 @@
   lesson04  구조 비교      UsageMiddleware(wrap_model_call)로 서브에이전트 토큰까지 합산, 체인 < 단일 < Supervisor
   lesson05  A2A (참고)     신원은 헤더 토큰, task completed ≠ 근거, check_envelope 원자료 → actor → task_id → 서명
   myagent   brief_messages · delegate_tool → decide_route · RouteGuard → build_worker · verify_report → UsageLog · tally
+      ↓  "돈이 나가는 일 앞에서 사람이 정해야 하면?"
+6장 Human-in-the-Loop
+  lesson01  승인 문        쓰기 도구만 interrupt_on, when=gate(초과 > · 결재 이력), 멈추면 __interrupt__ · 원장 0행
+  lesson02  멈춤과 재개    checkpointer + thread_id(신청 번호) + context, 재개하면 HITL 노드 처음부터(describe 2회)
+  lesson03  회신 검사      창구 validate_reply 대기 → 결재자 → 판본 → 형식, edit 대신 reject + 새 판본
+  lesson04  한 번만 반영   원장 키 (신청 번호, 판본) ON CONFLICT DO NOTHING, 크래시 뒤 invoke(None) → already_recorded
+  myagent   make_gate · approval_middleware → make_form · resume → validate_reply · to_decision → record_once · make_confirm_tool
 ```
 
 ## 장별 한 줄과 중요 개념
@@ -59,6 +66,7 @@
 | [3장](./03-langgraph-state-routing-memory/) | 루프를 StateGraph로 조립하고, 판정과 멈춘 이유를 상태에 남긴다 | 리듀서(교체 · `operator.add` · `add_messages`), **새 항목만 반환 · 요청마다 빈 목록**, 판정은 노드 · 이동은 라우터, 한도는 attempts · 완료는 evidence, 체크포인트 · thread\_id · 재실행, 요약 비용, Store는 세션 신원으로 |
 | [4장](./04-mcp-client-server/) | 도구가 다른 프로그램(MCP 서버)에 있어도 메뉴 · 검사 · 검증은 호스트가 쥔다 | initialize → tools/list → tools/call, **세션 하나 재사용**, 발견 목록 ≠ 공개 메뉴, 도구 고르기(LLM · 임베딩 · 점수 분포) · `find_tools`, `@mcp.tool()`은 등록만 · 신원은 `lifespan` → `ctx`, `handler` 앞 `allow_call` · 뒤 `read_result`, 0원 vs `None` |
 | [5장](./05-multi-agent-orchestration/) | 에이전트가 담당자 에이전트에게 맡겨도 허용 · 권한 · 근거 검증은 코드가 쥔다 | **위임 도구**(서브에이전트를 `@tool`로), `args_schema` 필드만 새 메시지, 입력 제한 ≠ 권한, `decide_route`(판정) · `RouteGuard`(집행) 완료 → 필요 → 반복 → 한도, `verify_report` 원자료부터, `wrap_model_call` vs `wrap_tool_call`, 서브에이전트 비용 합산, 체인 < 단일 < Supervisor |
+| [6장](./06-human-in-the-loop/) | 돈이 나가는 일 앞에서 멈추고, 사람의 결정을 검사한 뒤 이어 가고, 한 번만 반영한다 | **언제 멈출지는 코드**(`when=gate` 초과 `>` · 결재 이력), 제안 ≠ 실행(`__interrupt__` · 원장 0행), 재개는 checkpointer + `thread_id` + context · **노드 처음부터**, 미들웨어는 누가 보냈는지 모름 → 창구 대기 → 결재자 → 판본 → 형식, 수정 = reject + 새 판본, 원장 키 (신청 번호, 판본) · `already_recorded` vs `ValueError` |
 
 ## 오늘의 교훈
 
@@ -74,6 +82,8 @@
 10. **점수는 신호일 뿐.** 임베딩 고르기는 분포를 찍고 문턱을 정하되, 빗나갈 때의 탈출구(`find_tools`)와 실행 차단을 같이 둔다.
 11. **맡겨도 근거는 원자료뿐.** 담당자 보고 · task 완료 · 모델의 "다 했다"는 근거가 아니다. 이번 조회에서 도구가 발급한 원자료부터 대조한다.
 12. **멀티에이전트는 필요할 때만.** 같은 일을 끝내는지 먼저 보고, 팀별 운영 · 자체 판단이 없으면 체인이 가장 싸다. 비용은 서브에이전트까지 모아서 잰다.
+13. **사람의 회신도 검사한다.** 미들웨어는 받은 결정을 실행할 뿐 누가 보냈는지 모른다. 대기 → 결재자 → 판본 → 형식을 통과한 회신만 그래프에 보낸다.
+14. **재개는 다시 실행이다.** 멈춘 노드가 처음부터 돌고 도구도 다시 돌 수 있다. 부수 효과는 `interrupt` 뒤에, 기록은 업무 키로 한 번만.
 
 ## 앞 과목과 이어지는 부분
 
@@ -93,3 +103,5 @@
 | 4장 거절 문구 통일 · 요청 주제로 출처 대조 | LLMOps 4장 읽기 전 차단 · 출처 범위, RAG 6장 `validate_answer` |
 | 5장 위임 메시지를 새로 만들기 · 담당자에게 필요한 필드만 | CE 1장 컨텍스트 종류 · 우선순위, CE 3장 토큰 예산 |
 | 5장 체인 · 단일 · Supervisor 비교 | 1장 lesson04 LLM · Chain · RAG · Agent 구조 비교, LangChain LCEL `RunnableParallel` |
+| 6장 체크포인터 · thread\_id · `invoke(None, config)` 재실행 | 3장 lesson04 체크포인트 재실행, LangChain 7장 session별 history |
+| 6장 원장 키 (신청 번호, 판본) · 멱등 | CE 멱등성(같은 요청 두 번 → 결과 하나), 2장 재호출 × 재시도 = 도착 횟수 |

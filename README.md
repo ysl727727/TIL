@@ -15,9 +15,9 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 · 5장 멀티에이전트 오케스트레이션 |
-| 최근 학습 | **2026-12-17** · [AI Agent 5장](./daily/261217.md) Supervisor · 위임 도구 · 역할별 입력(`args_schema` 필드만) · `RouteGuard`(완료 → 필요 → 반복 → 한도) · `verify_report`(원자료부터) · `UsageMiddleware`로 서브에이전트 비용 합산 · 체인 < 단일 < Supervisor / [Python 보강 5주 2회차](./python-basics/14-backprop-computational-graph/) 역전파 손 계산 · Value 클래스 |
-| 다음 할 일 | AI Agent 5장 `myagent/team.py` 1 \~ 4강 · 4장 `myagent/mcp.py` 채우기 · 3장 `myagent/graph.py` 채점 · 보강 5주 2회차 심화 1 \~ 실무 1 · 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
+| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 · 5장 멀티에이전트 오케스트레이션 · 6장 Human-in-the-Loop |
+| 최근 학습 | **2026-12-18** · [AI Agent 6장](./daily/261218.md) Human-in-the-Loop `when=gate`(한도 초과 · 결재 이력) · `interrupt` · checkpointer · `thread_id` = 신청 번호 · 재개하면 노드 처음부터 · 창구 `validate_reply`(대기 → 결재자 → 판본 → 형식) · edit 대신 reject + 새 판본 · 원장 키 `already_recorded` · 크래시 뒤 `invoke(None)` |
+| 다음 할 일 | AI Agent 6장 `myagent/approval.py` 1 \~ 4강 · 5장 `myagent/team.py` 1 \~ 4강 · 4장 `myagent/mcp.py` 채우기 · 3장 `myagent/graph.py` 채점 · 보강 5주 2회차 심화 1 \~ 실무 1 · 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
 | 밀린 실습 | [주말 실습 백로그](./WEEKEND_PRACTICE_BACKLOG.md)에서 관리 |
 | 날짜별 TIL | [`daily/`](./daily/) — 같은 내용을 하루 단위(오늘 배운 것 · 왜 중요한가 · 코드 · 헷갈린 점 · 내일 할 것)로 정리 |
 | 목표 | 평가와 운영까지 고려하는 LLM 엔지니어 |
@@ -162,6 +162,7 @@ flowchart LR
 | [3](./ai-agent/03-langgraph-state-routing-memory/) | LangGraph 상태와 실행 제어 — 리듀서(교체 · `operator.add` · `add_messages`) · 새 항목만 반환 · 요청마다 빈 목록, check 노드 + `after_check` 라우터 · `runtime.context`, 권한 → 한도(attempts) → 반복(`call_key`) · `recursion_limit`, 체크포인트 · thread\_id · `invoke(None, snapshot.config)` 재실행, `SummarizationMiddleware` 비용, Store namespace = 세션 사번 | 🧪 수업 코드 · myagent 정답 기준 정리 |
 | [4](./ai-agent/04-mcp-client-server/) | MCP 연동 — 클라이언트와 서버: initialize · tools/list · tools/call, `session` + `load_mcp_tools` 기동 1회, 발견 목록 ≠ 공개 메뉴(`TASK_MENUS` · `schema_ok`), 도구 고르기(`LLMToolSelectorMiddleware` · `EmbeddingToolSelector` · 점수 분포 · `find_tools`), `@mcp.tool()` 등록 · `lifespan` → `ctx`, `allow_call` · `can_view` · `read_result` · `amount_for` | 🧪 수업 코드 · myagent 정답 기준 정리 |
 | [5](./ai-agent/05-multi-agent-orchestration/) | 멀티에이전트 오케스트레이션 — Supervisor · 위임 도구(담당자를 `@tool`로) · `args_schema` 필드만 새 메시지, `RouteGuard`(`decide_route` 완료 → 필요 → 반복 → 한도 · `in_flight`), `ToolStrategy(WorkerReport)` · `verify_report`(원자료 → 보고 → 역할 → ID → 금액), `UsageMiddleware`(wrap\_model\_call) · 체인 · 단일 · Supervisor 비교, 5강 A2A 참고 | 🧪 수업 코드 1 \~ 4강 · myagent 미작성 |
+| [6](./ai-agent/06-human-in-the-loop/) | Human-in-the-Loop — `HumanInTheLoopMiddleware`(after\_model 노드) · 쓰기 도구만 `interrupt_on` · `when=gate`(`needs_review` 초과 `>` · `has_history`), `interrupt` · `__interrupt__` · checkpointer · `thread_id` = 신청 번호 · 재개하면 노드 처음부터 · context 다시 넘기기, 창구 `send_reply` · `validate_reply`(대기 → 결재자 → 판본 → 형식) · edit 대신 reject + 새 판본, 원장 키 (신청 번호, 판본) `ON CONFLICT DO NOTHING` · `already_recorded` · 크래시 뒤 `invoke(None)` | 🧪 수업 코드 1 \~ 4강 · myagent 미작성 |
 
 ### LLMOps · [`llmops/`](./llmops/)
 
@@ -241,6 +242,13 @@ flowchart LR
 ## 📝 최근 학습 기록
 
 > 전체 기록은 [LEARNING_LOG.md](./LEARNING_LOG.md)에 날짜순으로 모아 두었습니다.
+
+### 2026-12-18 · AI Agent 6장 Human-in-the-Loop
+
+- AI Agent 6장(lesson01 \~ 04) 정리 + 쉬운 그림 ①\~⑨ → [날짜별 TIL](./daily/261218.md) · [AI Agent 목차](./ai-agent/) · [6장](./ai-agent/06-human-in-the-loop/)
+- 쓰기 도구만 `interrupt_on`, `when=gate`(한도 초과 `>` 또는 결재 이력)로 멈춤, 재개는 checkpointer + 같은 `thread_id` + context, 멈춘 노드가 처음부터 다시 돎
+- 회신은 창구가 대기 → 결재자 → 판본 → 형식 순으로 검사, 금액 수정은 reject + 새 판본, 원장 키 (신청 번호, 판본)로 버튼 두 번 · 크래시 복구에도 한 행
+- 튜터 퀴즈: 경계값 · checkpointer · 창구 · `already_recorded`, 함정 보기와 공부 방식(함수 이름 · 반환 문자열 · 비교 연산자)
 
 ### 2026-12-17 · AI Agent 5장 멀티에이전트 오케스트레이션 · Python 보강 5주 2회차
 
@@ -375,7 +383,7 @@ TIL/
 ├── langchain/                     # 1~10장
 ├── rag/                           # 1~9장 + 10 프로젝트 대비 복습
 ├── context-engineering/           # 1~4장
-├── ai-agent/                      # 1~5장
+├── ai-agent/                      # 1~6장
 ├── llmops/                        # 1~4장
 ├── fine-tuning/                   # 1~7장
 ├── private-llm-review/            # 프로젝트 전 복습 (일차별)

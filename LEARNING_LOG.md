@@ -4,6 +4,16 @@
 > 하루 단위로 다시 정리한 버전은 [날짜별 TIL](./daily/)에 있습니다.
 > 날짜는 당일 기록이나 주말 백로그에 남아 있는 경우에만 적었습니다.
 
+## 2026-12-18 · AI Agent 6장 Human-in-the-Loop
+
+- AI Agent 6장(lesson01 \~ 04) 정리 + 쉬운 그림 ①\~⑨(윗줄 쉬운 말 · 아랫줄 코드 이름) → [날짜별 TIL](./daily/261218.md) · [AI Agent 목차](./ai-agent/) · [6장](./ai-agent/06-human-in-the-loop/)
+- 6-1: 쓰기 도구만 `interrupt_on`, `when=gate` = `needs_review`(`amount > 120000`) 또는 `desk.has_history`. R2 120,000원은 자동 반영(`>=`면 결재 6 → 26건). 멈추면 `__interrupt__` · `next=('HumanInTheLoopMiddleware.after_model',)` · 원장 0행. `confirm_booking` 안 재확인(신청자 · 승인 판본 · 금액)
+- 6-2: 재개 = 멈춘 노드 처음부터(`describe` 2회 · 모델 재호출 없음) → 부수 효과는 `interrupt` 뒤. checkpointer 필수 · `thread_id` = 신청 번호 · `SqliteSaver`로 다른 프로세스 재개 · context는 저장 안 됨
+- 6-3: 미들웨어는 누가 보냈는지 모름 → 창구 `send_reply` · `validate_reply` 대기 → 결재자 → 판본 → 형식(`closed` · `not_reviewer` · `stale` · `bad_reply`), 내장 edit 대신 reject + 판본 2 · `has_history`로 재결재
+- 6-4: 원장 키 (신청 번호, 판본) + `ON CONFLICT DO NOTHING` → `inserted` · `already_recorded` · 충돌 `ValueError`, 버튼 두 번은 `closed`, 기록 직후 크래시는 `invoke(None, config, context=ctx)` → 한 행
+- 튜터 퀴즈: 경계값(자동 반영) · checkpointer · 창구 · `already_recorded` / 함정 보기 "임의로 승인" · `ValueError` · `duplicated_error`. 함수 이름 · 반환 문자열 · 비교 연산자를 정확히
+- 질문: ③이 왜 after\_model(목록 순서 ≠ 실행 시점) · `HumanInTheLoopMiddleware.after_model`은 노드 하나의 이름 · context = 준비물 가방(저장 안 됨)
+
 ## 2026-12-17 · AI Agent 5장 멀티에이전트 오케스트레이션 · Python 보강 5주 2회차
 
 - AI Agent 5장(lesson01 \~ 04, 5강 A2A는 참고) 정리 + "한눈에 보기" 통합 그림(요청 길 ①\~⑤ + 미들웨어 훅) → [날짜별 TIL](./daily/261217.md) · [AI Agent 목차](./ai-agent/) · [5장](./ai-agent/05-multi-agent-orchestration/)

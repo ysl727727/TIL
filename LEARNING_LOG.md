@@ -4,6 +4,15 @@
 > 하루 단위로 다시 정리한 버전은 [날짜별 TIL](./daily/)에 있습니다.
 > 날짜는 당일 기록이나 주말 백로그에 남아 있는 경우에만 적었습니다.
 
+## 2026-12-21 · AI Agent 7장 Agent 보안과 권한 통제
+
+- AI Agent 7장(lesson01 \~ 04) 정리 + 쉬운 그림 ①\~⑨(윗줄 쉬운 말 · 아랫줄 코드 이름) → [날짜별 TIL](./daily/261221.md) · [AI Agent 목차](./ai-agent/) · [7장](./ai-agent/07-security-access-control/)
+- 7-1: `TaskToolFilter`(`wrap_model_call`)는 `VISIBLE[task]`로 선택지만 줄임(필터만이면 지어낸 호출 도착 1회), `ToolGate`가 `not_visible` → `no_scope` → `no_access`로 실행 직전 판정(도착 0회 · `artifact={"gate": 코드}`). MCP `BookingView(extra="forbid")` + `contract_guard`, HTTP 401 · 403 + 도구 안 `can_view`
+- 7-2: `PIIMiddleware` redact · mask · hash · block, `apply_to_tool_results=True`여야 도구 결과가 가려짐. stream `tools` 이벤트는 원문 → 화면 · 로그는 별개 경로. 로그는 `public_event` 고르기 + `mask_text`
+- 7-3: `AuditLog` 가장 바깥(안쪽이면 거절 누락) · gate → read → use, `diagnose` seq 빈 곳 → 기록 추가 확인, 조회 도달 6/10 · 근거 채택 3/6 · 공개 사건 21, 판정 = 함수 · 문장 = 모델
+- 7-4: `search_policy` raw · marked · facts, `accept_document` metadata 출처 · 판본 → `limit_krw` 한 건. 가짜 모델 A · B 발송, C 발송만 막음(200,000원 남음), D 둘 다 막음. share 업무는 HITL + `external_recipient`
+- 직접 단 주석(미들웨어 순서 · PII 전략 · `apply_to_tool_results` · `interrupt_on`) 보충, 질문: stream을 거르는 법 · `mask_text`의 자리 · facts 모드 JSON · ⑧이 ⑤를 감싸는 이유
+
 ## 2026-12-18 · AI Agent 6장 Human-in-the-Loop
 
 - AI Agent 6장(lesson01 \~ 04) 정리 + 쉬운 그림 ①\~⑨(윗줄 쉬운 말 · 아랫줄 코드 이름) → [날짜별 TIL](./daily/261218.md) · [AI Agent 목차](./ai-agent/) · [6장](./ai-agent/06-human-in-the-loop/)

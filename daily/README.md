@@ -12,6 +12,7 @@
 
 | 날짜 | 주제 |
 | --- | --- |
+| [12-21](./261221.md) | AI Agent 7장 Agent 보안과 권한 통제 `TaskToolFilter`(선택지) vs `ToolGate`(`not_visible` → `no_scope` → `no_access`) · MCP `BookingView` · HTTP 401 · 403 · `PIIMiddleware` `apply_to_tool_results` · stream `tools` 원문 · `public_event` 고르기 · `mask_text` · `AuditLog` 바깥 gate → read → use · `diagnose` · `accept_document` · 가짜 모델 A \~ D · HITL + `external_recipient` · 수업 중 질문 |
 | [12-18](./261218.md) | AI Agent 6장 Human-in-the-Loop `HumanInTheLoopMiddleware` · `when=gate`(한도 초과 `>` · 결재 이력) · `interrupt` → `__interrupt__` · checkpointer · `thread_id` = 신청 번호 · 재개하면 노드 처음부터(`describe` 2회) · 창구 `validate_reply`(대기 → 결재자 → 판본 → 형식) · edit 대신 reject + 새 판본 · 원장 키 (신청 번호, 판본) `already_recorded` · 크래시 뒤 `invoke(None)` · 튜터 퀴즈 |
 | [12-17](./261217.md) | AI Agent 5장 Supervisor · 위임 도구(담당자를 `@tool`로) · `args_schema` 필드만 새 메시지 · `RouteGuard`(완료 → 필요 → 반복 → 한도) · `verify_report`(원자료 → 보고 → 역할 → ID → 금액) · `UsageMiddleware`(wrap\_model\_call) · 체인 < 단일 < Supervisor · 5강 A2A 참고 · Python 보강 5주 2회차 역전파 계산 그래프 · 배율 · Value 클래스 |
 | [12-16](./261216.md) | AI Agent 4장 MCP initialize · tools/list · tools/call · 세션 하나 재사용 · 발견 목록 ≠ 공개 메뉴 · 도구 고르기(LLM · 임베딩 · 점수 분포 · `find_tools`) · `@mcp.tool()` 등록 · `lifespan` → `ctx` · `allow_call` · `read_result` |

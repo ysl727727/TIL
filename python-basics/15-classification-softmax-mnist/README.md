@@ -13,17 +13,11 @@
 
 | 단계 | 문제 | 상태 |
 |---|---|---|
-| 0단계 | `step0.py` 기초 코드 따라 치기 | ⬜ 아직 |
 | 기초 1 | `softmax` 점수를 확률로 | ✅ 통과 |
 | 기초 2 | `ce_from_probs` 확률로 크로스 엔트로피 | ✅ 통과 |
 | 기초 3 | `accuracy` 정확도 | ✅ 통과 |
 | 응용 1 | `train_val_split` 학습용 · 검증용 나누기 | ✅ 통과 |
 | 응용 2 | `evaluate_accuracy` DataLoader로 정확도 재기 | ✅ 통과 |
-| 심화 1 | `fit_with_checkpoint` 가장 좋았던 모델 저장 (선택) | ⬜ 아직 |
-| 심화 2 | `MyDropout` Dropout 층 직접 만들기 (선택) | ⬜ 아직 |
-| 실무 1 | `train_mnist` MNIST 분류 모델 학습 (선택) | ⬜ 아직 |
-
-MNIST 숫자(9절)는 강의 결과다. `torchvision`을 아직 설치하지 않아 직접 돌리지 않았다.
 
 ## 한눈에 보기
 

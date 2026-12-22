@@ -1,6 +1,6 @@
 # AI Agent
 
-> AI Agent 과정 기록. RAG · Context Engineering이 "무엇을 넣을까"였다면, AI Agent는 **"모델이 도구를 고르게 두되, 실행 · 권한 · 근거 · 종료는 코드가 쥐는 것"**이다.
+> AI Agent 과정 기록. RAG · Context Engineering이 "무엇을 넣을까"였다면, AI Agent는 "**모델이 도구를 고르게 두되, 실행 · 권한 · 근거 · 종료는 코드가 쥐는 것**"이다.
 > 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 \~ 8장 내내 쓴다(6장은 신청 R1 · R2 · R3 · Q17 · TRIP-7 · 결재자 A01, 7장은 세션 E01 · E02 · A01 · E03과 업무 화면 booking · policy · share, 8장은 시험 문제 C01 \~ C24와 인계 요청 TRIP-17).
 > 강마다 `myagent/`의 빈 함수를 직접 채우고 `tests.check_myagent N`으로 채점한다.
 
@@ -70,8 +70,6 @@
   lesson04  시간 · 재시도  timeout · 첫 시도 · 30ms 이상만 한 번 더, ToolError 바깥 → Retry 안쪽, 병렬은 시간만
   lesson05  재개 · 중복    SqliteSaver(thread_id) + invoke(None), 업무 원장(request_key) INSERT OR IGNORE → 인계 한 행
   lesson06  원인 · 복구    classify 마지막 사건으로 분류, 인계 안 됨 7건 중 장애 3건, 완료는 원장 행, durability sync · async · exit
-  myagent   TraceLog · split_traces → run_eval · success_fraction → regressions · ship_gate → retry_guard · DeadlineRetry
-            → make_handoff_tool · resume_thread → classify_incident · recovery_point
 ```
 
 ## 장별 한 줄과 중요 개념

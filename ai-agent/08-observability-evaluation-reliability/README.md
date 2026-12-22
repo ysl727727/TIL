@@ -308,7 +308,7 @@ def classify(events):                    # 순서가 중요: 거절 · 충돌 �
 
 ## 내 실행 결과 — 키트 기록과 비교
 
-> 2 · 5 · 6강을 직접 돌렸다. 1 · 3 · 4강은 키트의 실행 기록으로 읽었다.
+> 2 · 5 · 6강을 직접 돌려 키트의 실행 기록과 맞춰 봤다.
 
 | 강 | 내 실행 | 키트와 비교 |
 | --- | --- | --- |
@@ -327,22 +327,9 @@ C13 심판(actionable=False):  … 본인 예약 번호 확인이나 담당자 �
 - 그래서 심판 점수는 한 번 돌린 값으로 믿지 않는다. 다시 돌려 **흔들린 개수**를 같이 적고, 자주 뒤집히는 사례는 기준 문장을 더 분명하게 고친다.
 - 두 건은 코드 채점에서도 X라 일치가 14/24 → 16/24로 늘었다. 하지만 이유가 다르다. 코드는 "받지 못한 예약 번호를 근거로 적음", 심판은 "다음 행동이 없음"이다. **일치 숫자만 보면 같은 것을 본 줄 착각한다.**
 
-## myagent — 채울 함수 (`myagent/ops.py`)
-
-실행 `uv run python run_myagent.py 1`\~`6` · 채점 `uv run python -m tests.check_myagent 1`\~`6` (아직 직접 채우지 않음)
-
-| 강 | 함수 | 하는 일 | 채점 |
-| --- | --- | --- | --- |
-| 1 | `TraceLog` 콜백 4개 · `split_traces` | 시작할 때마다 부모를 적고, 부모가 `None`일 때만 start. 나눌 때는 `seq`를 다시 매긴 복사본 | 7 |
-| 2 | `run_eval` · `success_fraction` | task는 마지막 답, tool\_ok는 실행된 `ToolMessage.name`으로. 분모부터 거르고 센다 | 7 |
-| 3 | `regressions` · `ship_gate` | ID 집합이 다르면 `ValueError`. holdout 회귀 → 노출 → advance 순서 | 8 |
-| 4 | `retry_guard` · `DeadlineRetry` | 읽기 도구만, `TimeoutError`만, 시간이 남았을 때만, 딱 한 번 더 `handler` | 9 |
-| 5 | `make_handoff_tool` · `resume_thread` | 키가 없을 때만 쓰고 있으면 지문 비교. `get_state` 먼저 읽고 `invoke(None, …)` | 6 |
-| 6 | `classify_incident` · `recovery_point` | 거절 → 마지막 인계 → 마지막 예산. 이력은 **최신순**이라 처음 만난 성공 도구가 답 | 9 |
-
 ## 실습 코드에 직접 단 주석
 
-> 강의안 폴더 `ch08`에서 수업 중 직접 단 주석. 5강 파일에 하나 있고, 나머지 강과 `myagent/`는 받은 그대로다.
+> 강의안 폴더 `ch08`에서 수업 중 직접 단 주석.
 
 **5강 `lesson05_checkpoint_resume.py` — 멈춘 자리 읽기(`inspect_checkpoint`)**
 

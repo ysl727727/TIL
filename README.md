@@ -17,7 +17,7 @@
 | --- | --- |
 | 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 · 5장 멀티에이전트 오케스트레이션 · 6장 Human-in-the-Loop · 7장 Agent 보안과 권한 통제 · 8장 Agent 관측, 평가, 안정성 운영 / 클라우드 — 0장 컨테이너 개념 · 1장 AWS 첫 로그인 |
 | 최근 학습 | **2026-12-22** · [AI Agent 8장](./daily/261222.md) Agent 관측, 평가, 안정성 운영 `TraceRecorder` · `trace_id` · task · tools · path 채점 · LLM 심판 · holdout 회귀 0 + 노출 0 → `advance` · `DeadlineRetryMiddleware` · `SqliteSaver` 재개 · 업무 키 `INSERT OR IGNORE` · `classify` / [클라우드 0 · 1장](./cloud/01-container-basics-aws-login/) 이미지 vs 컨테이너 · 역할 · 0건 ≠ 403 · `X-Request-ID` / [Python 보강 6주 1회차](./python-basics/15-classification-softmax-mnist/) softmax · 크로스 엔트로피 · DataLoader · 과적합 |
-| 다음 할 일 | AI Agent 8장 `myagent/ops.py` 1 \~ 6강 · 클라우드 1장 포털 역할 · 서울 목록 직접 확인 · 7장 `myagent/guards.py` 1 \~ 4강 · 6장 `myagent/approval.py` 1 \~ 4강 · 5장 `myagent/team.py` 1 \~ 4강 · 4장 `myagent/mcp.py` 채우기 · 3장 `myagent/graph.py` 채점 · 보강 6주 1회차 0단계 · 심화 1 \~ 실무 1 · 5주 2회차 심화 1 \~ 실무 1 · 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
+| 다음 할 일 | AI Agent 7장 `myagent/guards.py` 1 \~ 4강 · 6장 `myagent/approval.py` 1 \~ 4강 · 5장 `myagent/team.py` 1 \~ 4강 · 4장 `myagent/mcp.py` 채우기 · 3장 `myagent/graph.py` 채점 · 보강 5주 2회차 심화 1 \~ 실무 1 · 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
 | 밀린 실습 | [주말 실습 백로그](./WEEKEND_PRACTICE_BACKLOG.md)에서 관리 |
 | 날짜별 TIL | [`daily/`](./daily/) — 같은 내용을 하루 단위(오늘 배운 것 · 왜 중요한가 · 코드 · 헷갈린 점 · 내일 할 것)로 정리 |
 | 목표 | 평가와 운영까지 고려하는 LLM 엔지니어 |
@@ -164,7 +164,7 @@ flowchart LR
 | [5](./ai-agent/05-multi-agent-orchestration/) | 멀티에이전트 오케스트레이션 — Supervisor · 위임 도구(담당자를 `@tool`로) · `args_schema` 필드만 새 메시지, `RouteGuard`(`decide_route` 완료 → 필요 → 반복 → 한도 · `in_flight`), `ToolStrategy(WorkerReport)` · `verify_report`(원자료 → 보고 → 역할 → ID → 금액), `UsageMiddleware`(wrap\_model\_call) · 체인 · 단일 · Supervisor 비교, 5강 A2A 참고 | 🧪 수업 코드 1 \~ 4강 · myagent 미작성 |
 | [6](./ai-agent/06-human-in-the-loop/) | Human-in-the-Loop — `HumanInTheLoopMiddleware`(after\_model 노드) · 쓰기 도구만 `interrupt_on` · `when=gate`(`needs_review` 초과 `>` · `has_history`), `interrupt` · `__interrupt__` · checkpointer · `thread_id` = 신청 번호 · 재개하면 노드 처음부터 · context 다시 넘기기, 창구 `send_reply` · `validate_reply`(대기 → 결재자 → 판본 → 형식) · edit 대신 reject + 새 판본, 원장 키 (신청 번호, 판본) `ON CONFLICT DO NOTHING` · `already_recorded` · 크래시 뒤 `invoke(None)` | 🧪 수업 코드 1 \~ 4강 · myagent 미작성 |
 | [7](./ai-agent/07-security-access-control/) | Agent 보안과 권한 통제 — `TaskToolFilter`(`wrap_model_call` · 선택지만) vs `ToolGate`(`wrap_tool_call` · `not_visible` → `no_scope` → `no_access` → `external_recipient`, 도착 0회), MCP `BookingView` · `contract_guard` · HTTP 401 · 403 · `can_view`, `PIIMiddleware` redact · mask · hash · block · `apply_to_tool_results` · stream `tools` 이벤트 원문, `public_event` 고르기 · `mask_text`, `AuditLog` 바깥 gate → read → use · `diagnose` · 6/10 · 3/6, `search_policy` raw · marked · facts · `accept_document` · 가짜 모델 A \~ D · HITL + 수신자 검사 | 🧪 수업 코드 1 \~ 4강 · myagent 미작성 |
-| [8](./ai-agent/08-observability-evaluation-reliability/) | Agent 관측, 평가, 안정성 운영 — `TraceRecorder`(`BaseCallbackHandler` · 재시도는 콜백에만 · `trace_id`로 묶기), task · tools · path 채점(16/24 · 24/24 · 15/24) · LLM 심판과 흔들림, `compare` 회귀 · holdout 회귀 0 + 노출 0 → `advance`, `DeadlineRetryMiddleware`(timeout · 첫 시도 · 30ms 이상) · `ToolErrorMiddleware` 바깥 · `ModelFallbackMiddleware`, `SqliteSaver` + `invoke(None, config)` 재개 · 업무 키 `INSERT OR IGNORE`(`created` · `already_exists` · `key_conflict`), `classify` 원인 분류 · 완료는 원장으로 | 🧪 수업 코드 1 \~ 6강 · myagent 미작성 |
+| [8](./ai-agent/08-observability-evaluation-reliability/) | Agent 관측, 평가, 안정성 운영 — `TraceRecorder`(`BaseCallbackHandler` · 재시도는 콜백에만 · `trace_id`로 묶기), task · tools · path 채점(16/24 · 24/24 · 15/24) · LLM 심판과 흔들림, `compare` 회귀 · holdout 회귀 0 + 노출 0 → `advance`, `DeadlineRetryMiddleware`(timeout · 첫 시도 · 30ms 이상) · `ToolErrorMiddleware` 바깥 · `ModelFallbackMiddleware`, `SqliteSaver` + `invoke(None, config)` 재개 · 업무 키 `INSERT OR IGNORE`(`created` · `already_exists` · `key_conflict`), `classify` 원인 분류 · 완료는 원장으로 | 🧪 수업 코드 2 · 5 · 6강 실행 |
 
 ### LLMOps · [`llmops/`](./llmops/)
 
@@ -191,7 +191,7 @@ flowchart LR
 
 | 장 | 주제 | 상태 |
 | --- | --- | --- |
-| [0 · 1](./cloud/01-container-basics-aws-login/) | 컨테이너 개념과 AWS 첫 로그인 — 이미지 vs 컨테이너 · VM · 레이어, 포털 역할 = 콘솔 슬래시 앞, 서울 목록(조회 성공 → 리전 → 조건 · 0건 ≠ 403) · ID · Owner · Team, `/readyz` · `/ask` · `X-Request-ID` = 로그 `trace_id` · 200 ≠ 업무 성공, 세션 종료 · 중지 · 종료와 비용 | 📘 이론 정리 · 0장 설치 확인 · ⏳ 1장 콘솔 실습 |
+| [0 · 1](./cloud/01-container-basics-aws-login/) | 컨테이너 개념과 AWS 첫 로그인 — 이미지 vs 컨테이너 · VM · 레이어, 포털 역할 = 콘솔 슬래시 앞, 서울 목록(조회 성공 → 리전 → 조건 · 0건 ≠ 403) · ID · Owner · Team, `/readyz` · `/ask` · `X-Request-ID` = 로그 `trace_id` · 200 ≠ 업무 성공, 세션 종료 · 중지 · 종료와 비용 | 📘 이론 정리 · 0장 설치 확인 |
 
 ### 프로젝트 전 복습 · [`private-llm-review/`](./private-llm-review/)
 
@@ -229,7 +229,7 @@ flowchart LR
 | [12](./python-basics/12-gradient-descent/) | 보강 4주 2회차 — 경사하강법 x − lr × 기울기, 학습률 (1 − 2·lr)배 수렴 · 진동 · 발산, 2차원 배열, MSE = w, b의 함수 · 기울기(연쇄법칙), train / test 섞어서 나누기, `minimize` · `LinearRegression`, DPO = 정답이 1인 BCE | 🧪 진행 (기초 1 \~ 응용 3 통과, 심화 1\~3 · 실무 1 선택 남음) |
 | [13](./python-basics/13-pytorch-tensor-autograd-training-loop/) | 보강 5주 1회차 — 텐서 · `dim` · `@` 모양 규칙, autograd(`backward` → `.grad`, 쌓임 · `zero_()`, grad\_fn · leaf), `nn.Linear` = `X @ W.T + b` · w는 입력마다 · b는 출력마다, ReLU · `nn.Sequential`, 학습 루프 ① \~ ④ · `no_grad`, 곡선 맞추기, `torch.optim` · Adam | 🧪 진행 (기초 1 \~ 응용 2 통과, 심화 1 \~ 실무 1 선택 남음) |
 | [14](./python-basics/14-backprop-computational-graph/) | 보강 5주 2회차 — 계산 그래프, 배율(더하기 1 · 곱하기 상대편 값 · 빼기 · 제곱 2e · ReLU), 입력 기울기 = 출력 기울기 × 배율, 두 번 쓰면 `+=`, Value 클래스(`data` · `grad` · `inputs` · `pass_back` · `backward`), 뉴런 dL/dw = 2ex · dL/db = 2e, 평균, gradient check, `torch.autograd` 비교 | 🧪 진행 (기초 1 \~ 응용 2 통과, 심화 1 \~ 실무 1 선택 남음) |
-| [15](./python-basics/15-classification-softmax-mnist/) | 보강 6주 1회차 — 분류: 로짓 · `argmax` · 정확도, softmax(`z.max()` 빼기), 크로스 엔트로피 = 정답 칸 −log 평균 · `F.cross_entropy`에는 로짓 · log K, `nn.Module`, `Dataset` · `DataLoader`(묶음 · 걸음 · 에폭), train / val / test · 과적합 · Dropout · 체크포인트, MNIST | 🧪 진행 (기초 1 \~ 응용 2 통과, 0단계 · 심화 1 \~ 실무 1 남음) |
+| [15](./python-basics/15-classification-softmax-mnist/) | 보강 6주 1회차 — 분류: 로짓 · `argmax` · 정확도, softmax(`z.max()` 빼기), 크로스 엔트로피 = 정답 칸 −log 평균 · `F.cross_entropy`에는 로짓 · log K, `nn.Module`, `Dataset` · `DataLoader`(묶음 · 걸음 · 에폭), train / val / test · 과적합 · Dropout · 체크포인트, MNIST | 🧪 기초 1 \~ 응용 2 통과 |
 
 ### 네트워크 스터디 · [`network-study/`](./network-study/)
 

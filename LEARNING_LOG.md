@@ -4,6 +4,19 @@
 > 하루 단위로 다시 정리한 버전은 [날짜별 TIL](./daily/)에 있습니다.
 > 날짜는 당일 기록이나 주말 백로그에 남아 있는 경우에만 적었습니다.
 
+## 2026-12-22 · AI Agent 8장 Agent 관측, 평가, 안정성 운영 · 클라우드 0 · 1장 · Python 보강 6주 1회차
+
+- AI Agent 8장(lesson01 \~ 06) 정리 + 그림 ①\~⑨(윗줄 쉬운 말 · 아랫줄 코드 이름, 실패는 위로 되돌아오는 화살표) → [날짜별 TIL](./daily/261222.md) · [AI Agent 목차](./ai-agent/) · [8장](./ai-agent/08-observability-evaluation-reliability/)
+- 8-1: `TraceRecorder(BaseCallbackHandler)` — 재시도는 `messages` · `stream`에 안 보이고 콜백에만(같은 `call_id` = 재시도), 부모를 따라가 가장 바깥 실행 = `trace_id`로 묶고 `seq` 다시 매기기
+- 8-2: task 16/24 · tools 24/24 · path 15/24. 틀린 8건 중 7건은 받지 못한 예약 번호를 `refs`에 적음. 경로 검사 = 출처, LLM 심판(LCEL 체인) = 의미. 내 실행은 같은 답인데 `actionable` 22/24(C13 · C15) → 심판도 흔들림
+- 8-3: 프롬프트만 바꿔 같은 문제끼리 `compare`(fixed · regressed · kept · still\_failed), 규칙은 결과 보기 전에 holdout 회귀 0 + 노출 0 → `advance`. v2 24/24인데 시험에 없던 P01 · P02는 0/6 → 다음 판본 평가 세트로
+- 8-4: `retry_read` = timeout · 첫 시도 · 30ms 이상, 조회 한 번 120ms · 요청 전체 1,200ms, 쓰기 도구는 재시도 안 함. `ToolErrorMiddleware` 바깥 → 재시도 안쪽, `ModelFallbackMiddleware` 바깥 → `ModelRetryMiddleware` 안쪽. 병렬은 시간만(126.3 → 91.4ms)
+- 8-5: 체크포인트(`thread_id` · 어디까지) vs 업무 원장(`request_key` · 이미 반영됐나), `invoke(None, config, context=ctx, durability="sync")`, `INSERT OR IGNORE` → `created` · `already_exists` · `key_conflict`, 인계 직후 죽어도 한 행
+- 8-6: `classify`로 `timeout` · `deadline` · `invalid_receipt` 구분, 인계 안 된 7건 중 장애 3건, 완료는 원장 행으로 확인, `durability` sync · async · exit
+- 직접 단 주석(5강 `get_state` 스냅샷) 보충, 질문: `request_id` vs `trace_id`(평가는 문제 번호 고정 · 운영은 요청마다) · 쓰기 도구를 재시도 안 하는 이유 · `async`가 아닌 이유 · `request_key` · 콜백 vs 폴백 · advance 조건
+- 클라우드 0 · 1장: 이미지 vs 컨테이너 · VM · 레이어 · 키는 이미지 밖, 설치 확인(WSL 2 · Docker 29.8.1 · AWS CLI 2.44.6), 역할 = 슬래시 앞, 0건 ≠ 403, ID · Owner · Team, HTTP 200 ≠ 업무 성공, `X-Request-ID` = 로그 `trace_id`, 세션 종료 ≠ 중지 ≠ 종료 → [클라우드 목차](./cloud/) · [0 · 1장](./cloud/01-container-basics-aws-login/)
+- Python 보강 6주 1회차: 로짓 · softmax(`z.max()`로 nan 막기) · 크로스 엔트로피 · `F.cross_entropy`에는 로짓 그대로 · log K · `nn.Module` · `Dataset` / `DataLoader` · train / val / test · 과적합 · Dropout · 체크포인트 — day13 기초 1 \~ 응용 2 통과 → [Python 15장](./python-basics/15-classification-softmax-mnist/)
+
 ## 2026-12-21 · AI Agent 7장 Agent 보안과 권한 통제
 
 - AI Agent 7장(lesson01 \~ 04) 정리 + 쉬운 그림 ①\~⑨(윗줄 쉬운 말 · 아랫줄 코드 이름) → [날짜별 TIL](./daily/261221.md) · [AI Agent 목차](./ai-agent/) · [7장](./ai-agent/07-security-access-control/)

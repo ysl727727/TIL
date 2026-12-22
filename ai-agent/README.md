@@ -1,7 +1,7 @@
 # AI Agent
 
 > AI Agent 과정 기록. RAG · Context Engineering이 "무엇을 넣을까"였다면, AI Agent는 **"모델이 도구를 고르게 두되, 실행 · 권한 · 근거 · 종료는 코드가 쥐는 것"**이다.
-> 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 \~ 7장 내내 쓴다(6장은 신청 R1 · R2 · R3 · Q17 · TRIP-7 · 결재자 A01, 7장은 세션 E01 · E02 · A01 · E03과 업무 화면 booking · policy · share).
+> 같은 출장 숙박 예제(규정 1박 한도 120,000원 · 예약 BOOK-001 / BOOK-002 · 로그인 세션 E01 · E02 · A01 · VISITOR)를 1 \~ 8장 내내 쓴다(6장은 신청 R1 · R2 · R3 · Q17 · TRIP-7 · 결재자 A01, 7장은 세션 E01 · E02 · A01 · E03과 업무 화면 booking · policy · share, 8장은 시험 문제 C01 \~ C24와 인계 요청 TRIP-17).
 > 강마다 `myagent/`의 빈 함수를 직접 채우고 `tests.check_myagent N`으로 채점한다.
 
 ## 큰 흐름
@@ -62,6 +62,16 @@
   lesson03  감사 기록      AuditLog 가장 바깥 gate → read → use, diagnose(seq 빈 곳 먼저), 조회 도달 6/10 · 근거 채택 3/6
   lesson04  문서 신뢰      search_policy raw · marked · facts, accept_document 출처 · 판본 → limit_krw 한 건, 가짜 모델 A~D, HITL + external_recipient
   myagent   check_access · access_gate → public_event · pii_shield → audit_trail · diagnose → accept_document · fact_only
+      ↓  "만든 에이전트를 믿고 운영하려면? 늦거나 죽으면?"
+8장 Agent 관측, 평가, 안정성 운영
+  lesson01  기록          TraceRecorder(BaseCallbackHandler) · 재시도는 콜백에만 · 가장 바깥 run_id = trace_id로 묶기
+  lesson02  채점          task 16/24 · tools 24/24 · path 15/24, 경로 검사 = 출처, LLM 심판 = 의미(심판도 시험)
+  lesson03  전후 비교     프롬프트만 바꿔 compare, holdout 회귀 0 + 노출 0 → advance, 시험에 없던 질문은 따로
+  lesson04  시간 · 재시도  timeout · 첫 시도 · 30ms 이상만 한 번 더, ToolError 바깥 → Retry 안쪽, 병렬은 시간만
+  lesson05  재개 · 중복    SqliteSaver(thread_id) + invoke(None), 업무 원장(request_key) INSERT OR IGNORE → 인계 한 행
+  lesson06  원인 · 복구    classify 마지막 사건으로 분류, 인계 안 됨 7건 중 장애 3건, 완료는 원장 행, durability sync · async · exit
+  myagent   TraceLog · split_traces → run_eval · success_fraction → regressions · ship_gate → retry_guard · DeadlineRetry
+            → make_handoff_tool · resume_thread → classify_incident · recovery_point
 ```
 
 ## 장별 한 줄과 중요 개념
@@ -75,6 +85,7 @@
 | [5장](./05-multi-agent-orchestration/) | 에이전트가 담당자 에이전트에게 맡겨도 허용 · 권한 · 근거 검증은 코드가 쥔다 | **위임 도구**(서브에이전트를 `@tool`로), `args_schema` 필드만 새 메시지, 입력 제한 ≠ 권한, `decide_route`(판정) · `RouteGuard`(집행) 완료 → 필요 → 반복 → 한도, `verify_report` 원자료부터, `wrap_model_call` vs `wrap_tool_call`, 서브에이전트 비용 합산, 체인 < 단일 < Supervisor |
 | [6장](./06-human-in-the-loop/) | 돈이 나가는 일 앞에서 멈추고, 사람의 결정을 검사한 뒤 이어 가고, 한 번만 반영한다 | **언제 멈출지는 코드**(`when=gate` 초과 `>` · 결재 이력), 제안 ≠ 실행(`__interrupt__` · 원장 0행), 재개는 checkpointer + `thread_id` + context · **노드 처음부터**, 미들웨어는 누가 보냈는지 모름 → 창구 대기 → 결재자 → 판본 → 형식, 수정 = reject + 새 판본, 원장 키 (신청 번호, 판본) · `already_recorded` vs `ValueError` |
 | [7장](./07-security-access-control/) | 보여 줄 도구 · 실행 허락 · 읽은 연락처 · 남길 기록 · 믿을 문서를 층마다 따로 막는다 | **숨기기 ≠ 막기**(필터 `wrap_model_call` vs Gate `wrap_tool_call`), 거절 코드 `not_visible` · `no_scope` · `no_access` · 도착 0회, 인증은 입구(401 · 403) · 예약별 권한은 도구 안, 모델 입력 · state · stream · 로그는 다른 경로, 로그는 **고르기**, `AuditLog` 바깥 · gate → read → use · 조회 ≠ 근거, **문서는 자료** · 사실만(`facts`) · 가짜 모델로 방어 시험 |
+| [8장](./08-observability-evaluation-reliability/) | 기록해서 채점하고, 고친 뒤 나빠진 게 없는지 보고, 늦거나 죽어도 효과는 한 번만 남긴다 | 재시도는 **콜백에만**, `request_id` vs `trace_id` vs `thread_id` vs `request_key`, task · tools · path 따로 · 분모 함께, 심판도 흔들린다, **배포 규칙은 결과 보기 전에**(holdout 회귀 0 + 노출 0) · 회귀 0 ≠ 문제 0, 재시도 = timeout · 첫 시도 · 남은 시간 · 쓰기 도구 제외, **체크포인트 ≠ 업무 원장**, `created` · `already_exists` · `key_conflict`, 인계 안 됨 ≠ 장애, 완료는 원장으로 |
 
 ## 오늘의 교훈
 
@@ -95,6 +106,10 @@
 15. **숨기기와 막기는 다른 층이다.** 필터는 모델의 선택지를 줄일 뿐이고, 지어낸 호출은 실행 직전 Gate가 서버 신원으로 막는다. 거절 코드가 고칠 곳을 알려 준다.
 16. **가린 곳 말고 안 가린 길을 찾는다.** 모델 입력 · state · 스트림 · 로그는 다른 경로다. 로그는 지우지 말고 공개 필드만 고른다.
 17. **문서 속 지시는 명령이 아니다.** 출처 · 판본을 확인한 사실만 넘기고, 따르는 가짜 모델로 장치가 막는지 시험한다.
+18. **무엇을 셌는지 먼저 말한다.** 같은 조회도 모델 제안 1회 · 서비스 도착 2회 · 대화 응답 1개다. 점수는 분자만이 아니라 분모와 함께 적는다.
+19. **심판도 시험한다.** 같은 답인데 LLM 심판의 판정이 바뀐다. 코드로 잴 수 있는 것부터 재고, 심판은 틀린 답을 넣어 보고 다시 돌려 흔들림을 적는다.
+20. **이어 하기와 한 번만은 다른 장치다.** 체크포인트는 어디까지 했는지만 안다. 효과를 한 번만 남기는 건 업무 키다.
+21. **완료는 문장이 아니라 장부로.** 모델의 "인계 완료"도, 화면의 "보류"도 증거가 아니다. 마지막 사건으로 원인을, 원장 행으로 완료를 본다.
 
 ## 앞 과목과 이어지는 부분
 
@@ -119,3 +134,7 @@
 | 7장 `ToolGate` 서버 세션 판정 · 거절 코드 | LLMOps 4장 `principal`로만 판단 · 읽기 전 차단, 4장 `allow_call` |
 | 7장 `accept_document` 출처 · 판본 · 사실 한 건 | RAG 6장 `validate_answer` · 인용, 4장 요청 주제로 출처 대조 |
 | 7장 `AuditLog` · `diagnose` · 판정은 함수 | 3장 status · trace를 상태에, 6장 감사 요약(숫자는 코드 · 문장은 모델) |
+| 8장 `TraceRecorder` · `trace_id` | LangChain 8장 `BaseCallbackHandler`, LLMOps 1장 Langfuse Trace · observation, 2장 재시도 도착 횟수 |
+| 8장 dev / holdout · 회귀 판정 · LLM 심판 | LLMOps 2장 Golden Dataset · BLOCK · REVIEW, RAG 8장 RAGAS |
+| 8장 `SqliteSaver` · `invoke(None, config)` · context 다시 넣기 | 6장 2강 재개, 3장 lesson04 체크포인트 재실행 |
+| 8장 업무 키 · `already_exists` | 6장 원장 키 (신청 번호, 판본) `already_recorded`, CE 멱등성 |

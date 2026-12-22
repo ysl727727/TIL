@@ -75,15 +75,15 @@ $$
 h=Wx+\frac{\alpha}{r}B(Ax)=(W+\Delta W)x,\qquad \Delta W=\frac{\alpha}{r}BA
 $$
 
-- $x$는 **LoRA를 붙인 그 선형층에 도착한 입력 벡터**예요. 토큰 임베딩이 층을 지날 때마다 다시 계산되는데, 그중 이 층이 받는 표현 하나가 $x$. 같은 층에서는 **같은 $x$**가 W 경로와 LoRA 경로에 들어가요.
+- $x$는 **LoRA를 붙인 그 선형층에 도착한 입력 벡터**예요. 토큰 임베딩이 층을 지날 때마다 다시 계산되는데, 그중 이 층이 받는 표현 하나가 $x$. 같은 층에서는 **같은 $x$가** W 경로와 LoRA 경로에 들어가요.
 - 입력 차원 $n$, 출력 차원 $m$이면 $W$ $(m,n)$, $A$ $(r,n)$, $B$ $(m,r)$. **$r$은 어댑터 안의 중간 차원**이에요.
-- 열벡터 기준으로 $A$를 먼저 적용해 $Ax$ $(r\times1)$, 거기에 $B$를 적용해 $(m\times1)$ → 그래서 $AB$가 아니라 **$BA$**예요.
+- 열벡터 기준으로 $A$를 먼저 적용해 $Ax$ $(r\times1)$, 거기에 $B$를 적용해 $(m\times1)$ → 그래서 $AB$가 아니라 **$BA$예요**.
 
 $$
 x\;(n\times1)\xrightarrow{\;A\;}Ax\;(r\times1)\xrightarrow{\;B\;}B(Ax)\;(m\times1)
 $$
 
-- $BA$는 $(m,n)$이라 $W$에 더할 수 있고, 각 열이 $B$의 $r$개 열의 조합이라 $\operatorname{rank}(\Delta W)\le r$. 이 상한은 **변화량 $\Delta W$**에 걸리는 거지 모델 전체의 rank를 바꾸는 게 아니에요.
+- $BA$는 $(m,n)$이라 $W$에 더할 수 있고, 각 열이 $B$의 $r$개 열의 조합이라 $\operatorname{rank}(\Delta W)\le r$. 이 상한은 **변화량 $\Delta W$에** 걸리는 거지 모델 전체의 rank를 바꾸는 게 아니에요.
 - **W를 작은 A · B로 대체하는 게 아니에요.** W 옆에 변화량만 따로 배우는 옆길을 더하는 구조예요.
 - 초기화: 원논문은 A를 Gaussian, **PEFT 기본은 Kaiming uniform**, 둘 다 **B = 0** → 학습 시작 시점의 출력은 원래 모델과 같아요.
 
@@ -203,7 +203,7 @@ model = get_peft_model(base_model, lora_config)
 | `v_proj` | **V(Value)**: 참고 비율에 따라 실제로 섞는 정보 | LoRA 적용 |
 | `o_proj` | 여러 head에서 모은 정보를 합친 뒤 출력 벡터로 변환 | 기존 경로 |
 
-한 head 기준으로 $q_i$와 $k_j$를 비교해 점수를 구하고, softmax 가중치로 $v_j$를 섞어요(가중치가 0.8 · 0.2면 $0.8v_1+0.2v_2$). `target_modules=["q_proj", "v_proj"]`면 **각 블록의 q와 v에 별도의 $A,B$**가 붙어요(bias · 위치 처리 생략).
+한 head 기준으로 $q_i$와 $k_j$를 비교해 점수를 구하고, softmax 가중치로 $v_j$를 섞어요(가중치가 0.8 · 0.2면 $0.8v_1+0.2v_2$). `target_modules=["q_proj", "v_proj"]`면 **각 블록의 q와 v에 별도의 $A,B$가** 붙어요(bias · 위치 처리 생략).
 
 $$
 q_i=W_qx_i+\frac{\alpha}{r}B_qA_qx_i,\qquad k_i=W_kx_i,\qquad v_i=W_vx_i+\frac{\alpha}{r}B_vA_vx_i
@@ -284,7 +284,7 @@ assert torch.allclose(before_merge, after_merge, atol=1e-4, rtol=1e-4)
 | 기반 + 어댑터 (`PeftModel`) | 업무별 어댑터 교체, 저장 몇 MB | 추론 때 옆길 계산이 조금 더 |
 | 병합 (`merge_and_unload`) | 일반 모델과 같은 속도, 서빙 도구 호환 | 어댑터마다 전체 모델 크기로 저장 |
 
-병합 검사는 **계산이 같은지(수치)**를 보는 거지 **답의 품질**이 아니에요. 디스크에 저장한 어댑터 파일은 병합 뒤에도 다시 쓸 수 있어요.
+병합 검사는 **계산이 같은지**(수치)를 보는 거지 **답의 품질**이 아니에요. 디스크에 저장한 어댑터 파일은 병합 뒤에도 다시 쓸 수 있어요.
 
 ### 4-4. 같은 조건에서 학습 결과 비교하기
 
@@ -434,7 +434,7 @@ Attention 안의 Query · Value를 만드는 선형층에 각각 별도의 A · 
 | 작은 SGD 셀 첫 줄 | `# A는 균등분포에서 추출. B는 0으로시작. B의 기울기가 처음에 0이라 첫A 기울기는 0` | 고칠 점: A 기울기가 0인 이유는 B의 **값**이 0이라서예요. B의 **기울기**는 [−2, 2]로 0이 아님 |
 | `A_small = ...` | `# 같은확률을 가진 밀도함수 이용. Kaiming uniform.` | PEFT 기본 초기화 설명으로는 맞음. 이 예제의 A는 손계산용으로 **고정한 값** [1, 0, −1] |
 | `mse_loss(...)` | `# 예측과 target에 대해 mse_loss측정` | |
-| `optimizer_small.zero_grad()` | `# 가중치 초기화.` | 고칠 점: 가중치가 아니라 **이전 기울기(.grad)**를 0으로 |
+| `optimizer_small.zero_grad()` | `# 가중치 초기화.` | 고칠 점: 가중치가 아니라 **이전 기울기**(.grad)를 0으로 |
 | `loss_small.backward()` | `# 기울기 계산.` | |
 | `"probe_before",` | `# SFT 전. 밑은 후` | 3장 학습 전 / 후 관찰 문항 |
 | LoraConfig 설명(markdown) | `# causal LM, BERT 차이. 다음에올것을 모르는상태에서 예측(causal LM)` | 맞음. BERT는 가운데를 가리고 양쪽을 다 보는 masked LM |

@@ -116,7 +116,7 @@ bisect.bisect_left(s, 5)      # 2: 5를 끼워 넣는다면 기존 5의 앞
 bisect.bisect_right(s, 5)     # 3: 같은 값이 있으면 그 뒤
 bisect.bisect_left(s, 6)      # 3: 없는 값도 들어갈 자리를 알려 줌
 ```
-- `bisect`는 "어디 있나"가 아니라 **"끼워 넣는다면 몇 번 자리인가"**를 알려 줌
+- `bisect`는 "어디 있나"가 아니라 "**끼워 넣는다면 몇 번 자리인가**"를 알려 줌
 - `left` = 그 값이 시작하는 자리, `right` = 그 값이 끝난 다음 자리
 - **`right - left` = 그 값의 개수** → 실무 1(`count_between`)의 원리
 ```python

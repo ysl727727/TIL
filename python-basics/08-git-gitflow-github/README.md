@@ -141,7 +141,7 @@ git branch -d 가지                             # 다 쓴 가지 지우기
 ```
 
 - `--no-ff` = 합친 흔적(merge 커밋)을 꼭 남겨라 → 그래프에 갈라진 선이 남는다.
-- hotfix와 release는 **두 곳(main, develop)**에 합친다. main에만 합치면 다음 배포 때 버그가 다시 살아난다.
+- hotfix와 release는 **두 곳**(main, develop)에 합친다. main에만 합치면 다음 배포 때 버그가 다시 살아난다.
 - 같은 줄을 두 가지에서 다르게 고치면 merge 때 충돌 → `<<<<<<<`, `=======`, `>>>>>>>` 사이를 사람이 하나로 정리하고 add → commit.
 - 작은 팀은 main + feature만 쓰는 GitHub Flow도 많이 쓴다.
 
@@ -257,7 +257,7 @@ print("bye")
 7. **Merge pull request** → **Confirm merge**
 8. **Delete branch** (다 쓴 feature 가지 정리)
 
-- Resolve conflicts 버튼은 **쓰기 권한(collaborator 이상)**이 있어야 보인다.
+- Resolve conflicts 버튼은 **쓰기 권한**(collaborator 이상)이 있어야 보인다.
 - 충돌이 복잡하면 버튼이 안 나오거나 회색 → 방법 B로.
 
 ### 관리자 방법 B. 내 컴퓨터에서 해결하고 push (확실한 방법)

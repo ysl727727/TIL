@@ -235,7 +235,7 @@ for field, schema in [                                         # 5-3은 필터�
                                      field_schema=schema, wait=True)
 ```
 
-- `create_payload_index`는 "이 칸으로 거를 거니 **찾아보기(색인)**를 먼저 만들어 둬"라는 명령이에요. `field_name`은 필터의 `key`와 **글자까지 같아야** 하고(`status` ≠ `metadata.status`), `field_schema`는 그 칸 값의 종류예요(글자 → `KEYWORD`, 정수 → `INTEGER`).
+- `create_payload_index`는 "이 칸으로 거를 거니 **찾아보기**(색인)를 먼저 만들어 둬"라는 명령이에요. `field_name`은 필터의 `key`와 **글자까지 같아야** 하고(`status` ≠ `metadata.status`), `field_schema`는 그 칸 값의 종류예요(글자 → `KEYWORD`, 정수 → `INTEGER`).
 - `models.PayloadSchemaType.KEYWORD`는 `models.Distance.COSINE`과 같은 모양의 **메뉴판**이에요. 라이브러리가 정해 둔 선택지 중 하나를 점으로 골라요. 문자열 `"keyword"`로 써도 같은 뜻이에요.
 - 5-2 폴더의 `saved_index.py`는 고치지 않아요. 5-2의 7번은 메모리 모드로 비교하는 부분이라 그대로 둬야 `True`가 나와요.
 
@@ -351,7 +351,7 @@ rows = rows[:3]
 hits = client.query_points(...).points       # 직접 단 주석: #<<points?이건왜하지
 ```
 
-- `query_points`는 리스트가 아니라 **결과 상자(`QueryResponse` 객체)**를 돌려줘요. 그 안의 `points` 칸에 실제 검색 결과 리스트가 있어서 `.points`로 꺼내요.
+- `query_points`는 리스트가 아니라 **결과 상자**(`QueryResponse` 객체)를 돌려줘요. 그 안의 `points` 칸에 실제 검색 결과 리스트가 있어서 `.points`로 꺼내요.
 - 상자로 주는 이유: 서버가 JSON을 `{"points": [...]}`처럼 이름 붙은 칸으로 보내고, 파이썬 클라이언트가 그 모양 그대로 객체로 바꿔 줘요. 나중에 정보가 늘어도 칸만 추가하면 돼요.
 - `client.count(col).count`도 같은 모양이에요: `CountResult(count=28)` → `.count`. 5-3에서 `print(type(index.client.count(index.collection)))`로 찍어 보니 `<class '…CountResult'>`였어요.
 - `points`·`count`는 qdrant-client가 미리 정해 둔 이름이라 다른 이름을 쓰면 `AttributeError`가 나요.

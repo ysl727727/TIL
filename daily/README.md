@@ -12,6 +12,7 @@
 
 | 날짜 | 주제 |
 | --- | --- |
+| [12-22](./261222.md) | AI Agent 8장 Agent 관측, 평가, 안정성 운영 `TraceRecorder`(콜백 · `trace_id`) · task · tools · path 채점 · LLM 심판과 흔들림 · `compare` holdout 회귀 0 + 노출 0 → `advance` · `DeadlineRetryMiddleware` · `SqliteSaver` 재개 · 업무 키 `INSERT OR IGNORE` · `classify` · `request_id` vs `trace_id` · 클라우드 0 · 1장 이미지 vs 컨테이너 · VM · 역할 · 서울 목록(0건 ≠ 403) · `X-Request-ID` = `trace_id` · 중지 vs 종료 · Python 보강 6주 1회차 분류 softmax · 크로스 엔트로피 · `nn.Module` · DataLoader · 과적합 |
 | [12-21](./261221.md) | AI Agent 7장 Agent 보안과 권한 통제 `TaskToolFilter`(선택지) vs `ToolGate`(`not_visible` → `no_scope` → `no_access`) · MCP `BookingView` · HTTP 401 · 403 · `PIIMiddleware` `apply_to_tool_results` · stream `tools` 원문 · `public_event` 고르기 · `mask_text` · `AuditLog` 바깥 gate → read → use · `diagnose` · `accept_document` · 가짜 모델 A \~ D · HITL + `external_recipient` · 수업 중 질문 |
 | [12-18](./261218.md) | AI Agent 6장 Human-in-the-Loop `HumanInTheLoopMiddleware` · `when=gate`(한도 초과 `>` · 결재 이력) · `interrupt` → `__interrupt__` · checkpointer · `thread_id` = 신청 번호 · 재개하면 노드 처음부터(`describe` 2회) · 창구 `validate_reply`(대기 → 결재자 → 판본 → 형식) · edit 대신 reject + 새 판본 · 원장 키 (신청 번호, 판본) `already_recorded` · 크래시 뒤 `invoke(None)` · 튜터 퀴즈 |
 | [12-17](./261217.md) | AI Agent 5장 Supervisor · 위임 도구(담당자를 `@tool`로) · `args_schema` 필드만 새 메시지 · `RouteGuard`(완료 → 필요 → 반복 → 한도) · `verify_report`(원자료 → 보고 → 역할 → ID → 금액) · `UsageMiddleware`(wrap\_model\_call) · 체인 < 단일 < Supervisor · 5강 A2A 참고 · Python 보강 5주 2회차 역전파 계산 그래프 · 배율 · Value 클래스 |

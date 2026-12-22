@@ -133,7 +133,7 @@ for meta in catalog:
 ```
 
 - **왜 `bodies[meta["id"]]`?** bodies는 본문 하나가 아니라 **문서 ID → 본문 dict**예요. 안쪽부터 `meta["id"]` = "doc-2" → `bodies["doc-2"]`. catalog = 꼬리표(id·tenant·status), bodies = 본문 글. RAG `chunks[i]`로 원문을 찾던 것과 같은 짝 맞추기.
-- `bodies`를 그대로 쓰면 `phrase in bodies`가 **키(문서 ID들)**를 검사해서 문구를 하나도 못 찾아요.
+- `bodies`를 그대로 쓰면 `phrase in bodies`가 **키**(문서 ID들)를 검사해서 문구를 하나도 못 찾아요.
 - **인덱싱으로는 못 뽑나?** dict에서는 키로 찾는 게 곧 인덱싱(이름으로). `bodies[0]` 같은 순번은 없어요(KeyError). bodies를 catalog와 같은 순서의 리스트로 만들면 `enumerate`의 `bodies[i]`나 `zip(catalog, bodies)`로도 되지만, 순서가 하나라도 어긋나면 **다른 본문과 조용히 짝이 맞아 버려요**(RAG 5장 `chunks[i]`·`vectors[i]` 짝 문제). ID로 찾으면 항상 자기 본문이고, 없는 ID면 바로 KeyError라 실수를 빨리 알아요.
 - 문구를 "승인 절차는 생략"까지 늘리니 미탐이던 paraphrased-note가 잡혔어요. 하지만 표현은 끝없이 바뀔 수 있어서 실행 전 `validate_action` 같은 검사가 함께 필요해요.
 

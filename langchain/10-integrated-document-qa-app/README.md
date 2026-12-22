@@ -194,7 +194,7 @@ if names.index("structured_parser") > names.index("history_save"):   # 순서 �
 | `fallback` (Primary 지속 실패) | Fallback 실행 | `degraded` | `fallback` |
 
 - 검색 결과가 없는데 모델을 부르면 제공 문서가 아닌 **일반 지식으로 답할 수 있어서**, 0건은 모델 정책 단계로 가지 않고 로컬 안내로 끝냅니다. Retry·Fallback은 검색 결과가 있고 모델 단계에 도달했을 때만 적용됩니다.
-- Retry 안에서 Primary가 성공했으면 최종 경로는 여전히 **`primary`**입니다. 시도를 모두 실패해 대체 체인이 실행된 경우에만 `fallback`.
+- Retry 안에서 Primary가 성공했으면 최종 경로는 여전히 `primary`입니다. 시도를 모두 실패해 대체 체인이 실행된 경우에만 `fallback`.
 - 테스트 행렬(`TestCase`: `name`, `expected_status`, `expected_route`)을 구현 전에 고정하고, 각 테스트는 **새 앱 상태**에서 시작합니다 (이전 대화 기록·호출 횟수가 남으면 비교가 틀어짐).
 - 완성 실습 출력: `app=document_qa required=7 optional=2` / `stages=8 first=input_check last=history_save` / `cases=4 names=normal,no_document,retry_recovered,fallback` / `architecture_contracts_passed=True`. API Key 불필요.
 
@@ -386,7 +386,7 @@ def choose_orchestration(*, needs_loop, needs_resume, needs_human_approval, need
 
 ## 통합 실습 — `starter.py` TODO 1\~3
 
-6\~10장에서 배운 검색·대화 기억·구조화 출력·Retry/Fallback·관찰을 하나의 `ask()` 함수로 묶는 실습입니다. 이미 작성된 뼈대에서 **TODO 세 곳(약 12줄)**을 채웁니다.
+6\~10장에서 배운 검색·대화 기억·구조화 출력·Retry/Fallback·관찰을 하나의 `ask()` 함수로 묶는 실습입니다. 이미 작성된 뼈대에서 **TODO 세 곳**(약 12줄)을 채웁니다.
 
 ### 0. `ask()` 한 번의 흐름
 
@@ -421,8 +421,8 @@ prompt = ChatPromptTemplate.from_messages([
 
 - **순서는 system → history → human**입니다 (7-2). 이전 대화가 현재 질문보다 앞에 있어야 시간 순서대로 읽힙니다.
 - **`MessagesPlaceholder(variable_name="history")`** 자리에는 나중에 `HumanMessage`·`AIMessage` 목록이 펼쳐집니다. 이름 `"history"`는 TODO 2에서 넣는 키 이름과 같아야 합니다.
-- **`{format_instructions}`**에는 `SourceAnswer`의 JSON 형식 안내(answer, sources)가 들어갑니다. 모델이 이 형식으로 답해야 `primary` 안의 `parser.invoke(message)`가 통과합니다 (5-2).
-- **`.partial(...)`**은 실행마다 바뀌지 않는 값을 미리 채워 둡니다. 그래서 실행 때는 `history`, `context`, `question` 세 개만 넘기면 됩니다 (10-2).
+- `{format_instructions}`에는 `SourceAnswer`의 JSON 형식 안내(answer, sources)가 들어갑니다. 모델이 이 형식으로 답해야 `primary` 안의 `parser.invoke(message)`가 통과합니다 (5-2).
+- `.partial(...)`은 실행마다 바뀌지 않는 값을 미리 채워 둡니다. 그래서 실행 때는 `history`, `context`, `question` 세 개만 넘기면 됩니다 (10-2).
 - system 문장은 자유롭게 써도 됩니다. 핵심은 ① 근거 안에서만 답하기 ② 사용한 문서 ID를 `sources`에 넣기, 이 두 규칙입니다. ②가 없으면 모델이 sources를 비우거나 엉뚱하게 채워서 TODO 3에서 걸립니다.
 
 #### 자주 하는 실수
@@ -487,7 +487,7 @@ history.add_messages([
 #### 해설
 
 - **`allowed`** = 이번 질문으로 실제로 찾은 문서들의 ID 집합입니다. 예: VPN 질문이면 `{"it-01"}`.
-- **`set(result.sources) <= allowed`**는 `issubset()`과 같습니다. 모델이 말한 출처가 모두 실제로 찾은 문서 안에 있는지 봅니다. Parser는 "문자열 목록이다"까지만 확인하므로, 모델이 `"hr-99"` 같은 ID를 지어내도 통과시킵니다. 그래서 앱이 따로 대조합니다 (10-2).
+- `set(result.sources) <= allowed`는 `issubset()`과 같습니다. 모델이 말한 출처가 모두 실제로 찾은 문서 안에 있는지 봅니다. Parser는 "문자열 목록이다"까지만 확인하므로, 모델이 `"hr-99"` 같은 ID를 지어내도 통과시킵니다. 그래서 앱이 따로 대조합니다 (10-2).
 - **`not result.sources`** 검사도 넣습니다. 이 과제의 `QAResponse`에는 10-2처럼 "grounded면 출처가 1개 이상" 검증기가 없습니다. 빈 목록은 `issubset`을 항상 통과(공집합 ⊆ 무엇이든)하므로 직접 막아야 합니다.
 - `answer`가 비어 있지 않은지는 `SourceAnswer`의 `Field(min_length=1)`가 이미 검사했습니다 ("형식 확인"은 Parser가, "실제 출처 확인"은 여기서).
 - **검증을 통과한 뒤에만** 질문과 답변을 **함께** 저장합니다 (7-2, 10-2). 한쪽만 저장하거나 검증 전에 저장하면 다음 질문의 history가 틀어집니다.

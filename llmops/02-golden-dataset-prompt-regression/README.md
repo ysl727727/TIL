@@ -144,7 +144,7 @@ for split in ("dev", "holdout"):
 ```
 
 - `task(*, item, **kwargs)`: 시험지 한 장을 받으면 질문만 꺼내 `answer()`를 부르는 **푸는 법**. 정의만 한 것이지 아직 푼 게 아니에요.
-- `instruction=prompt.prompt`: `get_prompt`로 받은 프롬프트 **객체(봉투)**에서 실제 지시 문장만 꺼내 system 메시지로 넣어요.
+- `instruction=prompt.prompt`: `get_prompt`로 받은 프롬프트 **객체**(봉투)에서 실제 지시 문장만 꺼내 system 메시지로 넣어요.
 - `dataset.run_experiment(task=task, evaluators=[evaluate], max_concurrency=1)`: 함수를 괄호 없이 넘기면 **SDK(감독)가 for문을 대신 돌려** 항목마다 task → evaluate를 불러 줘요.
 - rows: `{id, output, scores, error, trace_id}`. 답이 없거나 점수가 4개가 아니면 `error = "INCOMPLETE_EVALUATION"`.
 - 03 메인: `for label in ("baseline", "candidate")`, `get_prompt(name, version=번호, cache_ttl_seconds=0)` → 같은 시험지 · 같은 채점기로 두 번. 오류가 있으면 결과는 저장하고 `EXPERIMENT_HAS_ERRORS`.

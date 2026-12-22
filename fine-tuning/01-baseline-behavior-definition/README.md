@@ -100,7 +100,7 @@ torch = [{ index = "pytorch-cu128" }]   # RTX 50 시리즈(Blackwell)는 CUDA 12
 | **LoRA** | 학습 대상 (어떤 숫자를 바꾸나) | W는 고정, 작은 A · B만 학습 (540,672개 = 0.1%) | 4장 |
 | **QLoRA** | 학습 대상 | LoRA와 같고 고정된 W를 NF4(4비트)로 압축 | 5장 |
 
-- 그래서 "SFT랑 LoRA 중 뭐 쓰지?"는 질문이 어긋나요. **"LoRA로 SFT를 한다"**가 맞는 말이에요.
+- 그래서 "SFT랑 LoRA 중 뭐 쓰지?"는 질문이 어긋나요. "**LoRA로 SFT를 한다**"가 맞는 말이에요.
 - 3\~5장은 SFT 목표 그대로 **대상만** 바꿔 비교하고, 6장은 3장 SFT 결과에서 DPO를 해요.
 
 **`build_messages` — system은 계약, user는 이번 데이터.**

@@ -52,7 +52,7 @@
 ### 강의 흐름
 
 1. **9-1 구분하기** — 오류가 나면 먼저 "같은 입력·같은 경로를 반복하면 결과가 달라질 수 있나?"를 판단. 일시적인 연결 실패·서버 과부하는 제한된 Retry, 빈 질문·잘못된 자료형·코드의 `TypeError`는 즉시 실패.
-2. **9-1 다시 하기** — 실패 가능성이 있는 **좁은 단계(모델 호출)**만 `RunnableLambda(...).with_retry(...)`. 시도 예산을 다 써도 실패하면 마지막 오류를 호출자에게 전달.
+2. **9-1 다시 하기** — 실패 가능성이 있는 **좁은 단계**(모델 호출)만 `RunnableLambda(...).with_retry(...)`. 시도 예산을 다 써도 실패하면 마지막 오류를 호출자에게 전달.
 3. **9-2 대체하기** — Primary가 허용된 장애(`PrimaryUnavailable`)로 실패하면 Fallback을 한 번 실행. Fallback은 상세 답을 추측하지 않고 "지금은 제한됨 + 다음 행동"을 `status="degraded"`, `route="fallback"`으로 반환. 정책 밖 오류(`ValueError`)는 그대로 전달.
 
 ```text
@@ -345,7 +345,7 @@ answer = model_step.invoke("질문")               # (가)
 <details>
 <summary>정답 보기</summary>
 
-(1) Retry 정책이 없는 **원래 `model_step`**을 실행했으므로 첫 `TemporaryModelError`가 그대로 올라와 호출 1번으로 끝납니다. `retry_step.invoke("질문")`으로 바꿔야 합니다. (2) 모든 예외를 다시 실행하므로 빈 질문(`ValueError`)이나 코드 오류(`TypeError`)도 3번씩 반복해 지연만 늘어납니다. 회복 가능성이 있는 **구체적인 예외**(`TemporaryModelError,`)만 지정합니다 (오해 2).
+(1) Retry 정책이 없는 **원래 `model_step`을** 실행했으므로 첫 `TemporaryModelError`가 그대로 올라와 호출 1번으로 끝납니다. `retry_step.invoke("질문")`으로 바꿔야 합니다. (2) 모든 예외를 다시 실행하므로 빈 질문(`ValueError`)이나 코드 오류(`TypeError`)도 3번씩 반복해 지연만 늘어납니다. 회복 가능성이 있는 **구체적인 예외**(`TemporaryModelError,`)만 지정합니다 (오해 2).
 
 </details>
 

@@ -15,8 +15,8 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 · 5장 멀티에이전트 오케스트레이션 · 6장 Human-in-the-Loop · 7장 Agent 보안과 권한 통제 · 8장 Agent 관측, 평가, 안정성 운영 / 클라우드 — 0장 컨테이너 개념 · 1장 AWS 첫 로그인 |
-| 최근 학습 | **2026-12-22** · [AI Agent 8장](./daily/261222.md) Agent 관측, 평가, 안정성 운영 `TraceRecorder` · `trace_id` · task · tools · path 채점 · LLM 심판 · holdout 회귀 0 + 노출 0 → `advance` · `DeadlineRetryMiddleware` · `SqliteSaver` 재개 · 업무 키 `INSERT OR IGNORE` · `classify` / [클라우드 0 · 1장](./cloud/01-container-basics-aws-login/) 이미지 vs 컨테이너 · 역할 · 0건 ≠ 403 · `X-Request-ID` / [Python 보강 6주 1회차](./python-basics/15-classification-softmax-mnist/) softmax · 크로스 엔트로피 · DataLoader · 과적합 |
+| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 · 5장 멀티에이전트 오케스트레이션 · 6장 Human-in-the-Loop · 7장 Agent 보안과 권한 통제 · 8장 Agent 관측, 평가, 안정성 운영 / 클라우드 — 0장 컨테이너 개념 · 1장 AWS 첫 로그인 · 2장 EC2 첫 서버 |
+| 최근 학습 | **2026-12-23** · [클라우드 2장](./cloud/02-ec2-launch-connect-restart/) EC2에서 첫 서버 만들고 다시 접속하기 — 인바운드 0 · 아웃바운드 TCP 443 · 태그 5개 × 3곳 · 3/3 검사 · Session Manager(SSM Agent가 먼저 연결) · 세션 종료 ≠ 중지 ≠ 종료 · 인스턴스 ID · 볼륨 ID · SHA-256 대조 → [날짜별 TIL](./daily/261223.md) |
 | 다음 할 일 | AI Agent 7장 `myagent/guards.py` 1 \~ 4강 · 6장 `myagent/approval.py` 1 \~ 4강 · 5장 `myagent/team.py` 1 \~ 4강 · 4장 `myagent/mcp.py` 채우기 · 3장 `myagent/graph.py` 채점 · 보강 5주 2회차 심화 1 \~ 실무 1 · 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
 | 밀린 실습 | [주말 실습 백로그](./WEEKEND_PRACTICE_BACKLOG.md)에서 관리 |
 | 날짜별 TIL | [`daily/`](./daily/) — 같은 내용을 하루 단위(오늘 배운 것 · 왜 중요한가 · 코드 · 헷갈린 점 · 내일 할 것)로 정리 |
@@ -192,6 +192,7 @@ flowchart LR
 | 장 | 주제 | 상태 |
 | --- | --- | --- |
 | [0 · 1](./cloud/01-container-basics-aws-login/) | 컨테이너 개념과 AWS 첫 로그인 — 이미지 vs 컨테이너 · VM · 레이어, 포털 역할 = 콘솔 슬래시 앞, 서울 목록(조회 성공 → 리전 → 조건 · 0건 ≠ 403) · ID · Owner · Team, `/readyz` · `/ask` · `X-Request-ID` = 로그 `trace_id` · 200 ≠ 업무 성공, 세션 종료 · 중지 · 종료와 비용 | 📘 이론 정리 · 0장 설치 확인 |
+| [2](./cloud/02-ec2-launch-connect-restart/) | EC2에서 첫 서버 만들고 다시 접속하기 — VPC · 서브넷 · 보안 그룹(인바운드 0 · 아웃바운드 TCP 443) · 규칙 0개 ≠ 조회 거부, 목록 먼저 · 자원 3개 × 태그 5개 · 3/3 검사, Session Manager(SSM Agent가 먼저 연결 · 명령은 셸이 있는 컴퓨터에서), 세션 종료 · 중지 · 종료, 인스턴스 ID · 볼륨 ID · SHA-256 대조 | 📘 이론 정리 · 서버 생성과 접속 실습 |
 
 ### 프로젝트 전 복습 · [`private-llm-review/`](./private-llm-review/)
 
@@ -251,6 +252,13 @@ flowchart LR
 ## 📝 최근 학습 기록
 
 > 전체 기록은 [LEARNING_LOG.md](./LEARNING_LOG.md)에 날짜순으로 모아 두었습니다.
+
+### 2026-12-23 · 클라우드 2장 EC2에서 첫 서버 만들고 다시 접속하기
+
+- 클라우드 2장(2-1 \~ 2-4 · 통합 실습) 정리 + 그림 ①\~⑨ → [날짜별 TIL](./daily/261223.md) · [클라우드 목차](./cloud/) · [2장](./cloud/02-ec2-launch-connect-restart/)
+- 인바운드 0개여도 접속된다: SSM Agent가 TCP 443으로 먼저 연결하고 내 명령은 그 연결로 내려온다. 규칙 0개와 조회 거부는 나눠 적는다
+- 목록부터 보고 없을 때만 한 대. 인스턴스 · 볼륨 · 네트워크 인터페이스 세 곳에 태그 5개씩, 실행 중 · 3/3 검사 · 접속은 따로 확인
+- 세션 종료 ≠ 중지 ≠ 종료(삭제). 껐다 켠 뒤에는 인스턴스 ID → 볼륨 ID → SHA-256 순서로 대조
 
 ### 2026-12-22 · AI Agent 8장 Agent 관측, 평가, 안정성 운영 · 클라우드 0 · 1장 · Python 보강 6주 1회차
 
@@ -411,7 +419,7 @@ TIL/
 ├── ai-agent/                      # 1~8장
 ├── llmops/                        # 1~4장
 ├── fine-tuning/                   # 1~7장
-├── cloud/                         # 0~1장
+├── cloud/                         # 0~2장
 ├── private-llm-review/            # 프로젝트 전 복습 (일차별)
 ├── projects/                      # 팀 프로젝트 회고
 ├── python-basics/                 # Python 보강

@@ -76,9 +76,9 @@ flowchart TD
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TD
-  P["내 PC 브라우저<br/>포털에서 고른 내 역할"] -->|"그다음: 세션을 열어 달라고 요청<br/>ssm:StartSession"| S["AWS 관리 서비스<br/>AWS Systems Manager"]
-  S <-->|"먼저: 서버가 걸어 둔 연결 TCP 443<br/>내 명령도 이 길로 내려간다"| E["내 서버 EC2 안의 SSM Agent<br/>보안 그룹: 인바운드 0개 · 아웃바운드 TCP 443"]
-  P -.-x|"✕ 밖에서 바로 들어가는 길은 막힘<br/>인바운드 0개"| E
+  P["내 PC 브라우저<br/>포털에서 고른 내 역할"] -->|"그다음: 세션 열기 요청<br/>ssm:StartSession"| S["AWS 관리 서비스<br/>AWS Systems Manager"]
+  S <-->|"먼저: 서버가 443으로 연결<br/>내 명령도 이 길로 내려감"| E["내 서버 EC2 안의 SSM Agent<br/>보안 그룹: 인바운드 0개 · 아웃바운드 TCP 443"]
+  P -.-x|"✕ 밖에서 바로 못 들어감<br/>인바운드 0개"| E
   classDef pc fill:#dbe9ff,stroke:#36c,color:#111
   classDef aws fill:#e8d9ff,stroke:#73c,color:#111
   classDef srv fill:#d9f2dd,stroke:#3a3,color:#111

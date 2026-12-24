@@ -12,6 +12,7 @@
 
 | 날짜 | 주제 |
 | --- | --- |
+| [12-24](./261224.md) | 클라우드 3장 출장 도우미를 컨테이너로 실행하기 · `docker buildx build` · `docker run` · `/readyz` · `/ask` 200 · `x-request-id` = `trace_id` · Dockerfile → 이미지 → 컨테이너 · `--rm` · 원본 ZIP의 SHA-256 대조 · 권한 755 · 644 · `127.0.0.1` · HTTP 000 · 종료값 7 · `docker start` 복구 |
 | [12-23](./261223.md) | 클라우드 2장 EC2에서 첫 서버 만들고 다시 접속하기 · 같은 VPC의 서브넷 · 보안 그룹 · 인바운드 0 · 아웃바운드 TCP 443(SSM Agent가 먼저 연결) · 규칙 0개 ≠ 조회 거부 · 자원 3개 × 태그 5개 · 3/3 검사 · Session Manager · 세션 종료 · 중지 · 종료 · 인스턴스 ID · 볼륨 ID · SHA-256 대조 |
 | [12-22](./261222.md) | AI Agent 8장 Agent 관측, 평가, 안정성 운영 `TraceRecorder`(콜백 · `trace_id`) · task · tools · path 채점 · LLM 심판과 흔들림 · `compare` holdout 회귀 0 + 노출 0 → `advance` · `DeadlineRetryMiddleware` · `SqliteSaver` 재개 · 업무 키 `INSERT OR IGNORE` · `classify` · `request_id` vs `trace_id` · 클라우드 0 · 1장 이미지 vs 컨테이너 · VM · 역할 · 서울 목록(0건 ≠ 403) · `X-Request-ID` = `trace_id` · 중지 vs 종료 · Python 보강 6주 1회차 분류 softmax · 크로스 엔트로피 · `nn.Module` · DataLoader · 과적합 |
 | [12-21](./261221.md) | AI Agent 7장 Agent 보안과 권한 통제 `TaskToolFilter`(선택지) vs `ToolGate`(`not_visible` → `no_scope` → `no_access`) · MCP `BookingView` · HTTP 401 · 403 · `PIIMiddleware` `apply_to_tool_results` · stream `tools` 원문 · `public_event` 고르기 · `mask_text` · `AuditLog` 바깥 gate → read → use · `diagnose` · `accept_document` · 가짜 모델 A \~ D · HITL + `external_recipient` · 수업 중 질문 |

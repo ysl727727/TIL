@@ -15,8 +15,8 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 · 5장 멀티에이전트 오케스트레이션 · 6장 Human-in-the-Loop · 7장 Agent 보안과 권한 통제 · 8장 Agent 관측, 평가, 안정성 운영 / 클라우드 — 0장 컨테이너 개념 · 1장 AWS 첫 로그인 · 2장 EC2 첫 서버 · 3장 컨테이너로 실행하기 |
-| 최근 학습 | **2026-12-24** · [클라우드 3장](./cloud/03-docker-image-ec2-run-recovery/) 출장 도우미를 컨테이너로 실행하기 — `docker buildx build` · `docker run` · `/readyz` · `/ask` 200 · `x-request-id` = 로그 `trace_id` · Dockerfile → 이미지 → 컨테이너 · SHA-256 64자리 대조 · 권한 755 · 644 · `127.0.0.1` = 명령을 친 컴퓨터 · HTTP 000 · 종료값 7 · `docker start`로 복구 → [날짜별 TIL](./daily/261224.md) |
+| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 · 5장 멀티에이전트 오케스트레이션 · 6장 Human-in-the-Loop · 7장 Agent 보안과 권한 통제 · 8장 Agent 관측, 평가, 안정성 운영 / 클라우드 — 0장 컨테이너 개념 · 1장 AWS 첫 로그인 · 2장 EC2 첫 서버 · 3장 컨테이너로 실행하기 · 4장 ECR로 배포하기 |
+| 최근 학습 | **2026-12-29** · [클라우드 4장](./cloud/04-ecr-image-deploy/) 배포할 버전과 접근 권한 관리하기 — ECR 주소(레지스트리 / 저장소 경로 : 태그) · `docker tag` → `docker push` · 태그 vs 다이제스트 · 서버 역할과 점검용 경로 `AccessDenied` · 다이제스트로 pull · `--pull=never` / [Python 16장](./python-basics/16-bigram-language-model/) 보강 6주 2회차 바이그램 언어 모델 · `torch.multinomial` · NLL · 스무딩 → [날짜별 TIL](./daily/261229.md) |
 | 다음 할 일 | AI Agent 7장 `myagent/guards.py` 1 \~ 4강 · 6장 `myagent/approval.py` 1 \~ 4강 · 5장 `myagent/team.py` 1 \~ 4강 · 4장 `myagent/mcp.py` 채우기 · 3장 `myagent/graph.py` 채점 · 보강 5주 2회차 심화 1 \~ 실무 1 · 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
 | 밀린 실습 | [주말 실습 백로그](./WEEKEND_PRACTICE_BACKLOG.md)에서 관리 |
 | 날짜별 TIL | [`daily/`](./daily/) — 같은 내용을 하루 단위(오늘 배운 것 · 왜 중요한가 · 코드 · 헷갈린 점 · 내일 할 것)로 정리 |
@@ -194,6 +194,7 @@ flowchart LR
 | [0 · 1](./cloud/01-container-basics-aws-login/) | 컨테이너 개념과 AWS 첫 로그인 — 이미지 vs 컨테이너 · VM · 레이어, 포털 역할 = 콘솔 슬래시 앞, 서울 목록(조회 성공 → 리전 → 조건 · 0건 ≠ 403) · ID · Owner · Team, `/readyz` · `/ask` · `X-Request-ID` = 로그 `trace_id` · 200 ≠ 업무 성공, 세션 종료 · 중지 · 종료와 비용 | 📘 이론 정리 · 0장 설치 확인 |
 | [2](./cloud/02-ec2-launch-connect-restart/) | EC2에서 첫 서버 만들고 다시 접속하기 — VPC · 서브넷 · 보안 그룹(인바운드 0 · 아웃바운드 TCP 443) · 규칙 0개 ≠ 조회 거부, 목록 먼저 · 자원 3개 × 태그 5개 · 3/3 검사, Session Manager(SSM Agent가 먼저 연결 · 명령은 셸이 있는 컴퓨터에서), 세션 종료 · 중지 · 종료, 인스턴스 ID · 볼륨 ID · SHA-256 대조 | 📘 이론 정리 · 서버 생성과 접속 실습 |
 | [3](./cloud/03-docker-image-ec2-run-recovery/) | 출장 도우미를 컨테이너로 실행하기 — 내 PC에서 빌드 · 실행 · 200 두 번(200 ≠ 예약해도 된다) · `x-request-id` = `trace_id`, Dockerfile → 이미지(콜론) → 컨테이너(하이픈) · `--rm`, 원본 ZIP의 SHA-256 · 권한 755 · 644 · 서버에서 다시 빌드 · 같은 판정, `docker stop` → HTTP 000 · 종료값 7 → `docker start` → 새 추적 ID | 📘 이론 정리 · 내 PC에서 빌드와 실행 실습 |
+| [4](./cloud/04-ecr-image-deploy/) | 배포할 버전과 접근 권한 관리하기 — ECR 주소 = 레지스트리 / 저장소 경로 : 태그 · `[]`(0개) ≠ `AccessDenied`(미확인), `docker tag`(PC 안의 이름) vs `docker push` · 태그 vs 다이제스트 · `MATCH`, 서버 역할 · 최소 권한 · 점검용 경로 거부 · 다이제스트로 pull, `--pull=never` · 새 컨테이너 로그의 추적 ID · 복구 ≠ 배포 성공 | 📘 이론 정리 · 내 PC에서 push와 다이제스트 대조 실습 |
 
 ### 프로젝트 전 복습 · [`private-llm-review/`](./private-llm-review/)
 
@@ -232,6 +233,7 @@ flowchart LR
 | [13](./python-basics/13-pytorch-tensor-autograd-training-loop/) | 보강 5주 1회차 — 텐서 · `dim` · `@` 모양 규칙, autograd(`backward` → `.grad`, 쌓임 · `zero_()`, grad\_fn · leaf), `nn.Linear` = `X @ W.T + b` · w는 입력마다 · b는 출력마다, ReLU · `nn.Sequential`, 학습 루프 ① \~ ④ · `no_grad`, 곡선 맞추기, `torch.optim` · Adam | 🧪 진행 (기초 1 \~ 응용 2 통과, 심화 1 \~ 실무 1 선택 남음) |
 | [14](./python-basics/14-backprop-computational-graph/) | 보강 5주 2회차 — 계산 그래프, 배율(더하기 1 · 곱하기 상대편 값 · 빼기 · 제곱 2e · ReLU), 입력 기울기 = 출력 기울기 × 배율, 두 번 쓰면 `+=`, Value 클래스(`data` · `grad` · `inputs` · `pass_back` · `backward`), 뉴런 dL/dw = 2ex · dL/db = 2e, 평균, gradient check, `torch.autograd` 비교 | 🧪 진행 (기초 1 \~ 응용 2 통과, 심화 1 \~ 실무 1 선택 남음) |
 | [15](./python-basics/15-classification-softmax-mnist/) | 보강 6주 1회차 — 분류: 로짓 · `argmax` · 정확도, softmax(`z.max()` 빼기), 크로스 엔트로피 = 정답 칸 −log 평균 · `F.cross_entropy`에는 로짓 · log K, `nn.Module`, `Dataset` · `DataLoader`(묶음 · 걸음 · 에폭), train / val / test · 과적합 · Dropout · 체크포인트, MNIST | 🧪 기초 1 \~ 응용 2 통과 |
+| [16](./python-basics/16-bigram-language-model/) | 보강 6주 2회차 — 바이그램 언어 모델: `stoi` · `itos`, `zip(text, text[1:])`로 글자 쌍 세기, 줄마다 확률로(`keepdim=True`), `torch.multinomial`로 글 만들기, NLL = 정답 확률의 −log 평균 · log(어휘 수), 스무딩, 원-핫 @ W = 한 줄 꺼내기 | 🧪 기초 2 \~ 응용 2 통과 |
 
 ### 네트워크 스터디 · [`network-study/`](./network-study/)
 
@@ -253,6 +255,13 @@ flowchart LR
 ## 📝 최근 학습 기록
 
 > 전체 기록은 [LEARNING_LOG.md](./LEARNING_LOG.md)에 날짜순으로 모아 두었습니다.
+
+### 2026-12-29 · 클라우드 4장 배포할 버전과 접근 권한 관리하기 · Python 보강 6주 2회차
+
+- 클라우드 4장(4-1 \~ 4-4) 정리 + 그림 5개 → [날짜별 TIL](./daily/261229.md) · [클라우드 목차](./cloud/) · [4장](./cloud/04-ecr-image-deploy/)
+- 한 번 만든 이미지를 ECR에 올려 그대로 옮긴다. `docker tag`는 내 PC 안의 이름표일 뿐이고, 같은 버전인지는 태그가 아니라 다이제스트로 맞춰 본다
+- 서버는 자기 역할로 받는다. 내 경로의 성공과 점검용 경로의 `AccessDenied`를 함께 봐야 하고, 누가 답했는지는 새 컨테이너 로그의 추적 ID로 확인한다
+- Python 보강 6주 2회차: 글자 쌍 세기 → 확률표 → 확률대로 뽑기 · NLL · 스무딩 — day14 기초 2 \~ 응용 2 통과 → [Python 16장](./python-basics/16-bigram-language-model/)
 
 ### 2026-12-24 · 클라우드 3장 출장 도우미를 컨테이너로 실행하기
 
@@ -427,7 +436,7 @@ TIL/
 ├── ai-agent/                      # 1~8장
 ├── llmops/                        # 1~4장
 ├── fine-tuning/                   # 1~7장
-├── cloud/                         # 0~3장
+├── cloud/                         # 0~4장
 ├── private-llm-review/            # 프로젝트 전 복습 (일차별)
 ├── projects/                      # 팀 프로젝트 회고
 ├── python-basics/                 # Python 보강

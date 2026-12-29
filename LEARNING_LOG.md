@@ -4,6 +4,16 @@
 > 하루 단위로 다시 정리한 버전은 [날짜별 TIL](./daily/)에 있습니다.
 > 날짜는 당일 기록이나 주말 백로그에 남아 있는 경우에만 적었습니다.
 
+## 2026-12-29 · 클라우드 4장 배포할 버전과 접근 권한 관리하기 · Python 보강 6주 2회차
+
+- 클라우드 4장(4-1 \~ 4-4) 정리 + 그림 5개(강별 흐름 · 주소 나누기 · tag와 push · 두 출입증 · 세 가지 대조) → [날짜별 TIL](./daily/261229.md) · [클라우드 목차](./cloud/) · [4장](./cloud/04-ecr-image-deploy/)
+- 4-1: 첫 슬래시 앞 = 레지스트리, 뒤는 끝까지 저장소 경로, 콜론 뒤 = 태그. 조회 결과 `[]`(0개) ≠ `AccessDenied`(미확인), 후보 태그는 예약이 아니라 올리기 직전에 다시 조회
+- 4-2: `docker tag`(PC 안의 이름) → 임시 설정과 인증 도우미 → `docker push --platform linux/amd64` 한 번 → push 출력과 `describe-images`의 다이제스트를 따로 읽어 `MATCH`. 끊기면 다시 보내지 말고 조회부터
+- 4-3: 서버는 인스턴스 역할의 임시 인증으로 요청. 내 경로 성공 + 점검용 경로 `BatchGetImage: AccessDenied` = 최소 권한 확인, 태그가 아니라 다이제스트로 pull
+- 4-4: `docker run --pull=never` → 이미지 ID 대조 → 응답 `X-Request-ID` = `kant-travel-ecr` 로그 `trace_id`. 이전 컨테이너로 되돌린 것은 복구이지 새 배포 성공이 아님
+- Python 보강 6주 2회차: `stoi` · 글자 쌍 세기 · `keepdim=True` · `torch.multinomial` · NLL("가나가" 0.2027, 찍으면 log 어휘 수) · 스무딩 · 원-핫 @ W — day14 기초 2 \~ 응용 2 통과 → [Python 16장](./python-basics/16-bigram-language-model/)
+- 질문: 다이제스트가 같은데 `STOP`이 나온 이유(`sha256:`까지가 다이제스트) · 점검용 경로에 넣는 값 · `list(zip(…))` · `probs[out[-1]]`
+
 ## 2026-12-24 · 클라우드 3장 출장 도우미를 컨테이너로 실행하기
 
 - 클라우드 3장(3-1 \~ 3-4) 정리 + 그림 5개(강별 흐름 · 손님과 주방 · 레시피와 밀키트 · 두 컴퓨터의 `127.0.0.1` · 멈춤과 복구) → [날짜별 TIL](./daily/261224.md) · [클라우드 목차](./cloud/) · [3장](./cloud/03-docker-image-ec2-run-recovery/)

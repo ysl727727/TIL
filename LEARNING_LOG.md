@@ -4,6 +4,16 @@
 > 하루 단위로 다시 정리한 버전은 [날짜별 TIL](./daily/)에 있습니다.
 > 날짜는 당일 기록이나 주말 백로그에 남아 있는 경우에만 적었습니다.
 
+## 2026-12-30 · 클라우드 5장 Terraform으로 실습 환경 다시 만들기
+
+- 클라우드 5장(5-1 \~ 5-3, 5-4의 1 · 2절) 정리 + 그림 5개(강별 흐름 · `main.tf` 다섯 덩어리 · 코드와 상태와 AWS 견주기 · 계획 파일의 길 · 삭제 뒤 확인) → [날짜별 TIL](./daily/261230.md) · [클라우드 목차](./cloud/) · [5장](./cloud/05-terraform-plan-apply/)
+- 5-1: 콘솔 선택 = 코드 한 줄, `resource`(만들고 관리) vs `data`(조회만), `count` = 남아 있어야 할 대수. 같은 `v2`도 지금 있는 서버에 따라 이름 변경 · 새 생성 · 변경 없음
+- 5-2: 상태 = 코드 주소 ↔ 실제 ID(S3, 팀마다 키). `init` → `workspace show` → `validate` → `state list` → `plan -out`. S3의 `.tflock`(동시 작업) ≠ `.terraform.lock.hcl`(공급자 버전), 검토하는 동안은 잠겨 있지 않음
+- 5-3: 저장한 계획은 `yes`를 묻지 않으니 승인은 apply 전에. 추가 1건 = 서버 · 루트 볼륨 · 기본 인터페이스 세 개. 이름 변경은 0 · 1 · 0에 같은 ID, `must be replaced`는 멈춤
+- 5-4: `phase=cleanup` 계획으로 A 삭제 → 관리 주소 0건 · `terminated` · 볼륨과 인터페이스 `NotFound`를 각각 확인. `available`은 남아 있음, `AccessDenied`는 미확인
+- 실습: 팀 연습 서버 A 생성 → 이름 변경 → 삭제를 실행자로 진행
+- 질문: 0대로 돌아왔는데 옛 계획을 못 쓰는 이유(`Saved plan is stale`) · `AWS_PROFILE`을 넣는 이유 · `main.tf`의 구성
+
 ## 2026-12-29 · 클라우드 4장 배포할 버전과 접근 권한 관리하기 · Python 보강 6주 2회차
 
 - 클라우드 4장(4-1 \~ 4-4) 정리 + 그림 5개(강별 흐름 · 주소 나누기 · tag와 push · 두 출입증 · 세 가지 대조) → [날짜별 TIL](./daily/261229.md) · [클라우드 목차](./cloud/) · [4장](./cloud/04-ecr-image-deploy/)

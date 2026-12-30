@@ -12,6 +12,7 @@
 
 | 날짜 | 주제 |
 | --- | --- |
+| [12-30](./261230.md) | 클라우드 5장 Terraform으로 실습 환경 다시 만들기 · `resource` vs `data` · `count` = 남아 있어야 할 대수 · 상태(state) = 장부 · S3 키 · `.tflock` ≠ `.terraform.lock.hcl` · `terraform plan -out` → `apply` · `Saved plan is stale` · 이름 ≠ ID · 제자리 변경 vs `must be replaced` · `phase=cleanup` · `NotFound` · `available` · `AccessDenied` · `AWS_PROFILE` |
 | [12-29](./261229.md) | 클라우드 4장 배포할 버전과 접근 권한 관리하기 · ECR 주소(레지스트리 / 저장소 경로 : 태그) · `[]` ≠ `AccessDenied` · `docker tag` vs `docker push` · 태그 vs 다이제스트 · `MATCH` · 서버 역할 · 점검용 경로 거부 · `--pull=never` · `X-Request-ID` = `trace_id` · Python 보강 6주 2회차 바이그램 언어 모델 · `zip(text, text[1:])` · `keepdim=True` · `torch.multinomial` · NLL · 스무딩 |
 | [12-24](./261224.md) | 클라우드 3장 출장 도우미를 컨테이너로 실행하기 · `docker buildx build` · `docker run` · `/readyz` · `/ask` 200 · `x-request-id` = `trace_id` · Dockerfile → 이미지 → 컨테이너 · `--rm` · 원본 ZIP의 SHA-256 대조 · 권한 755 · 644 · `127.0.0.1` · HTTP 000 · 종료값 7 · `docker start` 복구 |
 | [12-23](./261223.md) | 클라우드 2장 EC2에서 첫 서버 만들고 다시 접속하기 · 같은 VPC의 서브넷 · 보안 그룹 · 인바운드 0 · 아웃바운드 TCP 443(SSM Agent가 먼저 연결) · 규칙 0개 ≠ 조회 거부 · 자원 3개 × 태그 5개 · 3/3 검사 · Session Manager · 세션 종료 · 중지 · 종료 · 인스턴스 ID · 볼륨 ID · SHA-256 대조 |

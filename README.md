@@ -15,8 +15,8 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 · 5장 멀티에이전트 오케스트레이션 · 6장 Human-in-the-Loop · 7장 Agent 보안과 권한 통제 · 8장 Agent 관측, 평가, 안정성 운영 / 클라우드 — 0장 컨테이너 개념 · 1장 AWS 첫 로그인 · 2장 EC2 첫 서버 · 3장 컨테이너로 실행하기 · 4장 ECR로 배포하기 · 5장 Terraform |
-| 최근 학습 | **2026-12-30** · [클라우드 5장](./cloud/05-terraform-plan-apply/) Terraform으로 실습 환경 다시 만들기 — 코드(설계도) · 상태(장부) · 계획(견적서) · `count` = 남아 있어야 할 대수 · `terraform plan` → 검토 → `apply` · 이름 변경은 같은 ID · 제자리 변경 vs 교체 · A 삭제와 볼륨 · 인터페이스 확인 → [날짜별 TIL](./daily/261230.md) |
+| 현재 단계 | AI Agent — 1장 개요와 동작 구조 · 2장 Tool Calling 기본 구조 · 3장 LangGraph 상태와 실행 제어 · 4장 MCP 연동 · 5장 멀티에이전트 오케스트레이션 · 6장 Human-in-the-Loop · 7장 Agent 보안과 권한 통제 · 8장 Agent 관측, 평가, 안정성 운영 / 클라우드 — 0장 컨테이너 개념 · 1장 AWS 첫 로그인 · 2장 EC2 첫 서버 · 3장 컨테이너로 실행하기 · 4장 ECR로 배포하기 · 5장 Terraform · 6장 Kubernetes |
+| 최근 학습 | **2026-12-31** · [클라우드 6장](./cloud/06-kubernetes-eks-deploy/) Kubernetes에서 출장 도우미 배포하기 — 노드 vs 네임스페이스 · `auth can-i` 다섯 줄 · Deployment → ReplicaSet → Pod · `created` ≠ `1/1` · Service vs `port-forward` · `X-Request-ID` = `trace_id` · Pod를 지워도 새 UID로 다시 생김 → [날짜별 TIL](./daily/261231.md) |
 | 다음 할 일 | AI Agent 7장 `myagent/guards.py` 1 \~ 4강 · 6장 `myagent/approval.py` 1 \~ 4강 · 5장 `myagent/team.py` 1 \~ 4강 · 4장 `myagent/mcp.py` 채우기 · 3장 `myagent/graph.py` 채점 · 보강 5주 2회차 심화 1 \~ 실무 1 · 5주 1회차 심화 1 \~ 실무 1 · 파인튜닝 6장 `dpo.ipynb` L4 실행 · `dpo_report.json` · `dpo_model.zip` 내려받기 · lr 2e-6 비교 · 6장 통합 실습 · 8장 검증 · 인계 · 보강 4주 2회차 심화 · 3장 `sft_model.zip` 내려받기 · 1장 `manual_reviews` 채우기 · 보강 심화(NumPy 심화 1\~3 · 실무 1, 내적 심화 1\~3) · RAG 프로젝트 Hybrid · Reranker · 3종 비교 · CE 마무리 과제 · RAG 남은 q\_hard(7-4 · 8-4 · 9-2 · 9-3 · 9-4) · Python 보강 q 문제 |
 | 밀린 실습 | [주말 실습 백로그](./WEEKEND_PRACTICE_BACKLOG.md)에서 관리 |
 | 날짜별 TIL | [`daily/`](./daily/) — 같은 내용을 하루 단위(오늘 배운 것 · 왜 중요한가 · 코드 · 헷갈린 점 · 내일 할 것)로 정리 |
@@ -196,6 +196,7 @@ flowchart LR
 | [3](./cloud/03-docker-image-ec2-run-recovery/) | 출장 도우미를 컨테이너로 실행하기 — 내 PC에서 빌드 · 실행 · 200 두 번(200 ≠ 예약해도 된다) · `x-request-id` = `trace_id`, Dockerfile → 이미지(콜론) → 컨테이너(하이픈) · `--rm`, 원본 ZIP의 SHA-256 · 권한 755 · 644 · 서버에서 다시 빌드 · 같은 판정, `docker stop` → HTTP 000 · 종료값 7 → `docker start` → 새 추적 ID | 📘 이론 정리 · 내 PC에서 빌드와 실행 실습 |
 | [4](./cloud/04-ecr-image-deploy/) | 배포할 버전과 접근 권한 관리하기 — ECR 주소 = 레지스트리 / 저장소 경로 : 태그 · `[]`(0개) ≠ `AccessDenied`(미확인), `docker tag`(PC 안의 이름) vs `docker push` · 태그 vs 다이제스트 · `MATCH`, 서버 역할 · 최소 권한 · 점검용 경로 거부 · 다이제스트로 pull, `--pull=never` · 새 컨테이너 로그의 추적 ID · 복구 ≠ 배포 성공 | 📘 이론 정리 · 내 PC에서 push와 다이제스트 대조 실습 |
 | [5](./cloud/05-terraform-plan-apply/) | Terraform으로 실습 환경 다시 만들기 — 콘솔 선택 = `main.tf` 한 줄 · `resource` vs `data` · `count`, 상태(S3)와 `.tflock` · 계획은 주소 · 동작 · 속성 · 숫자 순서로 · `Saved plan is stale`, 이름 ≠ ID · 제자리 변경 vs 교체, `phase=cleanup` 삭제 · `NotFound` · `available` · `AccessDenied` | 📘 이론 정리 · 서버 생성 · 이름 변경 · 삭제 실습 |
+| [6](./cloud/06-kubernetes-eks-deploy/) | Kubernetes에서 출장 도우미 배포하기 — EKS · 노드 vs 네임스페이스 · 컨텍스트 · `auth can-i`(yes 3 · no 2), Deployment → ReplicaSet → Pod · ConfigMap 참조 · `created` vs `1/1` · 리비전, Service(라벨 + 준비) · EndpointSlice · `port-forward` vs 팀 안 `exec` · 로그의 추적 ID, Pod 교체 = 새 UID · 재시작과 구별 | 📘 이론 정리 · 배포 · 질문 · Pod 교체 실습 |
 
 ### 프로젝트 전 복습 · [`private-llm-review/`](./private-llm-review/)
 
@@ -256,6 +257,12 @@ flowchart LR
 ## 📝 최근 학습 기록
 
 > 전체 기록은 [LEARNING_LOG.md](./LEARNING_LOG.md)에 날짜순으로 모아 두었습니다.
+
+### 2026-12-31 · 클라우드 6장 Kubernetes에서 출장 도우미 배포하기
+
+- 클라우드 6장(6-1 \~ 6-4) 정리 + 그림 5개 → [날짜별 TIL](./daily/261231.md) · [클라우드 목차](./cloud/) · [6장](./cloud/06-kubernetes-eks-deploy/)
+- 실행 명령 대신 "앱 한 개 유지"라는 목표를 파일로 맡긴다. `created`는 접수, `1/1`은 준비, 답이 맞는지는 직접 질문해야 안다
+- Pod를 지우면 새 UID의 Pod가 생기고 Deployment · Service · 리비전은 그대로다. PC의 `port-forward`는 사람이 다시 연다
 
 ### 2026-12-30 · 클라우드 5장 Terraform으로 실습 환경 다시 만들기
 
@@ -443,7 +450,7 @@ TIL/
 ├── ai-agent/                      # 1~8장
 ├── llmops/                        # 1~4장
 ├── fine-tuning/                   # 1~7장
-├── cloud/                         # 0~5장
+├── cloud/                         # 0~6장
 ├── private-llm-review/            # 프로젝트 전 복습 (일차별)
 ├── projects/                      # 팀 프로젝트 회고
 ├── python-basics/                 # Python 보강

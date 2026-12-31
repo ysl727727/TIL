@@ -68,7 +68,7 @@ flowchart TD
   N1["조리대 1<br/>노드 = 실제 컴퓨터"]
   N2["조리대 2<br/>노드 = 실제 컴퓨터"]
   K -->|"요청"| API
-  API -->|"-n으로 고른<br/>공간에만"| NS1
+  API -->|"네임스페이스(-n)로<br/>고른 공간에만"| NS1
   P1 -.->|"실행되는 곳"| N1
   P2 -.-> N2
   P3 -.-> N2
@@ -359,29 +359,27 @@ kubectl --context travel-lab -n "$ns" logs -l app=travel-api -c travel-api `
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 460}}}%%
 flowchart TD
-  D["주문서와 매니저는 그대로<br/>Deployment · ReplicaSet<br/>목표 1 · 같은 UID · 같은 리비전"]
-  A["앱 가: 지운 Pod<br/>옛 이름 · 옛 UID"]
-  B["앱 나: 새로 생긴 Pod<br/>새 이름 · 새 UID → 1/1"]
-  S["배식 창구는 그대로<br/>Service travel-api · 같은 UID"]
-  F1["옛 통로<br/>처음 연 port-forward"]
-  F2["다시 연 통로<br/>새 port-forward"]
-  D -.->|"사라졌다"| A
-  D -->|"모자란 하나를<br/>새로 만든다 (자동)"| B
-  S -.->|"준비된 대상이<br/>잠시 0개일 수 있다"| A
-  S -->|"준비되면<br/>새 대상으로 (자동)"| B
-  F1 -.->|"옮겨 가지 않고 끊긴다"| A
-  F2 -->|"사람이 다시 연다"| B
-  classDef keep fill:#d9f2dd,stroke:#3a3,color:#111
+  X["앱 가를 지운다<br/>kubectl delete pod · 옛 UID"]
+  R["모자란 하나를 새로 만든다<br/>ReplicaSet → 앱 나 · 새 이름 · 새 UID"]
+  S["배식 창구가 앱 나를 가리킨다<br/>Service · Deployment의 UID와 리비전은 그대로"]
+  F["옛 통로가 끊긴다<br/>port-forward는 새 Pod로 옮겨 가지 않는다"]
+  G["통로를 다시 연다<br/>새 port-forward"]
+  Q["새로 질문하고 로그까지 맞춘다<br/>팀 안 → 내 PC, 새 추적 ID 두 개"]
+  X -->|"목표 1은<br/>그대로 남아 있다"| R
+  X -->|"처음 고른 Pod에<br/>묶여 있었다"| F
+  R -->|"1/1이 되면"| S
+  F --> G
+  S --> Q
+  G --> Q
+  classDef auto fill:#ffe3c2,stroke:#d70,color:#111
   classDef gone fill:#ffdede,stroke:#c33,color:#111
-  classDef fresh fill:#ffe3c2,stroke:#d70,color:#111
   classDef hand fill:#dbe9ff,stroke:#36c,color:#111
-  class D,S keep
-  class A,F1 gone
-  class B fresh
-  class F2 hand
+  class R,S auto
+  class F gone
+  class X,G,Q hand
 ```
 
-초록은 그대로인 것, 빨강은 사라진 것, 주황은 자동으로 생긴 것, 파랑은 사람이 하는 일이다.
+주황은 저절로 되는 일, 빨강은 끊기는 것, 파랑은 사람이 하는 일이다. 새 앱이 준비되기 전에는 Service가 보낼 곳이 잠시 없을 수 있다.
 
 ### 지우기 전에 UID 셋과 리비전을 적는다
 
